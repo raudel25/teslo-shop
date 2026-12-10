@@ -6,6 +6,7 @@ import prisma from "./lib/prisma";
 import bcryptjs from "bcryptjs";
 
 export const authConfig: NextAuthConfig = {
+  trustHost: true,
   pages: {
     signIn: "/auth/login",
     newUser: "/auth/register",
