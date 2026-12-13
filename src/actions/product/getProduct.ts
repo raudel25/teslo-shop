@@ -106,11 +106,14 @@ export async function searchProducts(
     value: {
       current: page,
       total: totalPages,
-      data: productsWithRelations.map((p) => ({
-        ...p,
-        category: p.category.label,
-        images: p.images,
-      })),
+      // findMany doesn't keep the relevance order of the search query.
+      data: productIds
+        .map((id) => productsWithRelations.find((p) => p.id === id)!)
+        .map((p) => ({
+          ...p,
+          category: p.category.label,
+          images: p.images,
+        })),
     },
   };
 }
