@@ -1,59 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 import prisma from "@/lib/prisma";
 import {
+  capturePayPalOrder,
   createPayPalOrder,
-  paypalCheckPayment,
 } from "@/actions/payments/paypal";
+import { expireReservations } from "@/lib/reservations";
 import { createProduct, createUser, insertOrder, loginAs } from "./helpers";
-
-const PAYPAL_ID = "PAYPAL-ORDER-1";
-
-interface CaptureOptions {
-  invoiceId: string;
-  value: string;
-  currency?: string;
-  status?: string;
-}
-
-const paypalOrder = ({
-  invoiceId,
-  value,
-  currency = "USD",
-  status = "COMPLETED",
-}: CaptureOptions) => ({
-  id: PAYPAL_ID,
-  status,
-  purchase_units: [
-    {
-      invoice_id: invoiceId,
-      amount: { currency_code: currency, value },
-      payments: {
-        captures: [
-          { id: "CAPTURE-1", status, amount: { currency_code: currency, value } },
-        ],
-      },
-    },
-  ],
-});
-
-// Fakes the three PayPal endpoints the app uses.
-const mockPayPal = (order?: object, ordersStatus = 200) => {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    const json = (body: object, status = 200) =>
-      new Response(JSON.stringify(body), { status });
-
-    if (url === process.env.PAYPAL_OAUTH_URL)
-      return json({ access_token: "token" });
-    if (init?.method === "POST") return json({ id: PAYPAL_ID }, ordersStatus);
-    return json(order ?? {}, ordersStatus);
-  });
-
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
-};
+import {
+  CAPTURE_ID,
+  PAYPAL_ID,
+  calls,
+  capturedOrder,
+  mockPayPal,
+} from "./paypal-mock";
 
 // Lines total 40.00, plus 15% tax = 46.00
-const setup = async (data: { transactionId?: string; paidAt?: Date } = {}) => {
+const setup = async (data: Parameters<typeof insertOrder>[2] = {}) => {
   const user = await createUser();
   const product = await createProduct();
   const order = await insertOrder(
@@ -67,8 +29,10 @@ const setup = async (data: { transactionId?: string; paidAt?: Date } = {}) => {
   return { user, order };
 };
 
-const paidAtOf = async (id: string) =>
-  (await prisma.order.findUniqueOrThrow({ where: { id } })).paidAt;
+const orderWithEvents = (id: string) =>
+  prisma.order.findUniqueOrThrow({ where: { id }, include: { events: true } });
+
+const anHourAgo = () => new Date(Date.now() - 60 * 60_000);
 
 describe("createPayPalOrder", () => {
   it("creates the PayPal order with the total computed on the server", async () => {
@@ -79,18 +43,12 @@ describe("createPayPalOrder", () => {
     const res = await createPayPalOrder(order.id);
 
     expect(res).toEqual({ ok: true, value: PAYPAL_ID });
-
-    const [, init] = fetchMock.mock.calls.find(
-      ([url]) => url === process.env.PAYPAL_ORDERS_URL
-    )!;
-    const unit = JSON.parse(init!.body as string).purchase_units[0];
-    expect(unit).toEqual({
+    const [, init] = calls(fetchMock, process.env.PAYPAL_ORDERS_URL!)[0];
+    expect(JSON.parse(init!.body as string).purchase_units[0]).toEqual({
       invoice_id: order.id,
       amount: { value: "46.00", currency_code: "USD" },
     });
-
-    const stored = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
-    expect(stored.transactionId).toBe(PAYPAL_ID);
+    expect((await orderWithEvents(order.id)).transactionId).toBe(PAYPAL_ID);
   });
 
   it("rejects another user's order without calling PayPal", async () => {
@@ -110,6 +68,16 @@ describe("createPayPalOrder", () => {
     expect((await createPayPalOrder(order.id)).ok).toBe(false);
   });
 
+  it("rejects an order whose reservation expired", async () => {
+    const { user, order } = await setup({ reservedUntil: anHourAgo() });
+    loginAs(user);
+    const fetchMock = mockPayPal();
+
+    expect((await createPayPalOrder(order.id)).ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await orderWithEvents(order.id)).status).toBe("cancelled");
+  });
+
   it("rejects anonymous users", async () => {
     const { order } = await setup();
 
@@ -117,20 +85,57 @@ describe("createPayPalOrder", () => {
   });
 });
 
-describe("paypalCheckPayment", () => {
-  it("marks the order as paid when the capture matches it", async () => {
+describe("capturePayPalOrder", () => {
+  it("captures on the server and marks the order as paid", async () => {
     const { user, order } = await setup({ transactionId: PAYPAL_ID });
     loginAs(user);
-    mockPayPal(paypalOrder({ invoiceId: order.id, value: "46.00" }));
-
-    expect(await paypalCheckPayment(PAYPAL_ID)).toEqual({ ok: true });
-    expect(await paidAtOf(order.id)).not.toBeNull();
-    const paid = await prisma.order.findUniqueOrThrow({
-      where: { id: order.id },
-      include: { events: true },
+    const fetchMock = mockPayPal({
+      capture: () => capturedOrder({ invoiceId: order.id, value: "46.00" }),
     });
+
+    expect(await capturePayPalOrder(PAYPAL_ID)).toEqual({ ok: true });
+
+    expect(calls(fetchMock, `/${PAYPAL_ID}/capture`)).toHaveLength(1);
+    const paid = await orderWithEvents(order.id);
     expect(paid.status).toBe("paid");
+    expect(paid.paidAt).not.toBeNull();
+    expect(paid.paypalCaptureId).toBe(CAPTURE_ID);
     expect(paid.events.map((e) => e.status)).toEqual(["paid"]);
+  });
+
+  it("doesn't charge an order whose reservation expired", async () => {
+    const { user, order } = await setup({
+      transactionId: PAYPAL_ID,
+      reservedUntil: anHourAgo(),
+    });
+    loginAs(user);
+    const fetchMock = mockPayPal();
+
+    const res = await capturePayPalOrder(PAYPAL_ID);
+
+    expect(res.ok).toBe(false);
+    expect(res.message).toMatch(/nothing was charged/);
+    expect(calls(fetchMock, "/capture")).toHaveLength(0);
+    expect((await orderWithEvents(order.id)).status).toBe("cancelled");
+  });
+
+  it("holds the reservation while PayPal captures", async () => {
+    // The reservation ends in 1 second: without the extension, an expiration
+    // run during the capture would cancel and restock the order.
+    const { user, order } = await setup({
+      transactionId: PAYPAL_ID,
+      reservedUntil: new Date(Date.now() + 1000),
+    });
+    loginAs(user);
+    mockPayPal({
+      capture: async () => {
+        await expireReservations({ now: new Date(Date.now() + 2000) });
+        return capturedOrder({ invoiceId: order.id, value: "46.00" });
+      },
+    });
+
+    expect(await capturePayPalOrder(PAYPAL_ID)).toEqual({ ok: true });
+    expect((await orderWithEvents(order.id)).status).toBe("paid");
   });
 
   it.each([
@@ -140,31 +145,35 @@ describe("paypalCheckPayment", () => {
   ])("rejects %s", async (_, capture) => {
     const { user, order } = await setup({ transactionId: PAYPAL_ID });
     loginAs(user);
-    mockPayPal(paypalOrder({ invoiceId: order.id, ...capture }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockPayPal({
+      capture: () => capturedOrder({ invoiceId: order.id, ...capture }),
+    });
 
-    expect((await paypalCheckPayment(PAYPAL_ID)).ok).toBe(false);
-    expect(await paidAtOf(order.id)).toBeNull();
+    expect((await capturePayPalOrder(PAYPAL_ID)).ok).toBe(false);
+    expect((await orderWithEvents(order.id)).status).toBe("pending");
   });
 
   it("rejects a capture whose invoice_id points to another order", async () => {
     const { user, order } = await setup({ transactionId: PAYPAL_ID });
     loginAs(user);
-    mockPayPal(paypalOrder({ invoiceId: "another-order", value: "46.00" }));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockPayPal({
+      capture: () => capturedOrder({ invoiceId: "another", value: "46.00" }),
+    });
 
-    expect((await paypalCheckPayment(PAYPAL_ID)).ok).toBe(false);
-    expect(await paidAtOf(order.id)).toBeNull();
+    expect((await capturePayPalOrder(PAYPAL_ID)).ok).toBe(false);
+    expect((await orderWithEvents(order.id)).status).toBe("pending");
   });
 
   it("rejects a transaction that belongs to another user", async () => {
     const { order } = await setup({ transactionId: PAYPAL_ID });
     loginAs(await createUser());
-    const fetchMock = mockPayPal(
-      paypalOrder({ invoiceId: order.id, value: "46.00" })
-    );
+    const fetchMock = mockPayPal();
 
-    expect((await paypalCheckPayment(PAYPAL_ID)).ok).toBe(false);
+    expect((await capturePayPalOrder(PAYPAL_ID)).ok).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(await paidAtOf(order.id)).toBeNull();
+    expect((await orderWithEvents(order.id)).status).toBe("pending");
   });
 
   it("is idempotent for an order that is already paid", async () => {
@@ -173,17 +182,17 @@ describe("paypalCheckPayment", () => {
     loginAs(user);
     const fetchMock = mockPayPal();
 
-    expect(await paypalCheckPayment(PAYPAL_ID)).toEqual({ ok: true });
+    expect(await capturePayPalOrder(PAYPAL_ID)).toEqual({ ok: true });
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(await paidAtOf(order.id)).toEqual(paidAt);
+    expect((await orderWithEvents(order.id)).paidAt).toEqual(paidAt);
   });
 
   it("fails cleanly when PayPal returns an error", async () => {
     const { user, order } = await setup({ transactionId: PAYPAL_ID });
     loginAs(user);
-    mockPayPal({ name: "RESOURCE_NOT_FOUND" }, 404);
+    mockPayPal({ status: 422 });
 
-    expect((await paypalCheckPayment(PAYPAL_ID)).ok).toBe(false);
-    expect(await paidAtOf(order.id)).toBeNull();
+    expect((await capturePayPalOrder(PAYPAL_ID)).ok).toBe(false);
+    expect((await orderWithEvents(order.id)).status).toBe("pending");
   });
 });

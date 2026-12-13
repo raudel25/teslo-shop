@@ -63,6 +63,8 @@ export interface Order {
   status: OrderStatus;
   // Status changes, oldest first.
   events: OrderEvent[];
+  // Unpaid orders hold their stock until then.
+  reservedUntil: Date | null;
   paidAt: Date | null;
 
   createdAt: Date;

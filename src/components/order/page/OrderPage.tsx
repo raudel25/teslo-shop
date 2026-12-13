@@ -6,6 +6,7 @@ import {
   OrderTimeline,
   PayPalBtn,
   ProductInOrder,
+  ReservationCountdown,
   Title,
 } from "@/components";
 import { Country, Order } from "@/interfaces";
@@ -51,6 +52,9 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
 
             {order.status === "pending" && !isAdmin && (
               <div className="mt-5">
+                {order.reservedUntil && (
+                  <ReservationCountdown reservedUntil={order.reservedUntil} />
+                )}
                 <PayPalBtn orderId={order.id} />
               </div>
             )}

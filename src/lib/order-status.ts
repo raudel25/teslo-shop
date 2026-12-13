@@ -22,15 +22,23 @@ const previousStatuses = (to: OrderStatus) =>
 // Moves an order to `to` and records it in its timeline. The update only
 // applies if the order is in a status that allows it at that moment, so
 // concurrent changes (a payment and an expiration) can't both win. Returns
-// whether the order changed.
+// whether the order changed. `where` adds conditions that must also hold.
 export async function transitionOrder(
   tx: Tx,
   orderId: string,
   to: OrderStatus,
-  { note, data }: { note?: string; data?: Prisma.OrderUpdateManyMutationInput } = {}
+  {
+    note,
+    data,
+    where,
+  }: {
+    note?: string;
+    data?: Prisma.OrderUpdateManyMutationInput;
+    where?: Prisma.OrderWhereInput;
+  } = {}
 ) {
   const { count } = await tx.order.updateMany({
-    where: { id: orderId, status: { in: previousStatuses(to) } },
+    where: { ...where, id: orderId, status: { in: previousStatuses(to) } },
     data: { ...data, status: to },
   });
   if (count === 0) return false;

@@ -12,6 +12,8 @@ beforeEach(async () => {
   await resetDatabase();
   loginAs(null);
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 afterAll(async () => {

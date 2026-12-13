@@ -6,6 +6,7 @@ import { SIZES } from "@/conf/sizes";
 import { getSessionUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
+import { expireReservations, reservationEnd } from "@/lib/reservations";
 import { z } from "zod";
 
 interface ProductOrderAction {
@@ -54,6 +55,9 @@ export async function createOrder(
 
   const productIds = Array.from(new Set(lines.map((l) => l.productId)));
 
+  // Units held by abandoned orders go back to stock before checking it.
+  await expireReservations();
+
   const tax = TAX_PERCENT;
 
   try {
@@ -92,6 +96,7 @@ export async function createOrder(
           userId: userId,
           tax: tax,
           deliveryAddress: { ...addressParsed.data },
+          reservedUntil: reservationEnd(),
           events: { create: { status: "pending" } },
         },
       });

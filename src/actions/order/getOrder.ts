@@ -9,6 +9,7 @@ import {
 } from "@/interfaces";
 import { getAdminUser, getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
+import { expireReservations } from "@/lib/reservations";
 import type { Prisma } from "@prisma/client";
 
 interface OrderProductWithProduct {
@@ -34,6 +35,9 @@ const toCartProduct = (p: OrderProductWithProduct): CartProduct => ({
 export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
   const user = await getSessionUser();
   if (!user) return { ok: false, message: "Unauthorized" };
+
+  // An unpaid order whose reservation ended is shown as cancelled.
+  await expireReservations({ orderId });
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },

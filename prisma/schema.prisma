@@ -138,9 +138,18 @@ model Order {
 
   deliveryAddress Json
 
-  transactionId String?
+  // PayPal order id, set when the PayPal order is created.
+  transactionId   String?
+  // PayPal capture id, set when the payment is captured; refunds use it.
+  paypalCaptureId String?
+
+  // Unpaid orders hold their stock until then; after it they are cancelled
+  // and restocked (src/lib/reservations.ts).
+  reservedUntil DateTime?
 
   events OrderEvent[]
+
+  @@index([status, reservedUntil])
 }
 
 // History of the status changes of an order, shown as its timeline.

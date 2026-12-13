@@ -12,6 +12,12 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   marks orders as shipped and delivered, and customers can cancel unpaid
   orders, which returns their units to stock. Existing orders become paid or
   awaiting payment.
+- Stock reservations: an unpaid order holds its units for 15 minutes, with a
+  countdown on the order page. Then it is cancelled and its units go back to
+  stock, so abandoned orders no longer keep products out of stock forever.
+  Existing unpaid orders older than that are cancelled the same way. A daily
+  cron (`/api/cron/expire-orders`, protected by `CRON_SECRET`) also expires
+  them when nobody is buying.
 - Stock per size: each size of a product has its own stock. Sold out sizes
   are disabled on the product page, the remaining units of the selected size
   are shown ("Only 1 left" from 3 or less), products with no stock in any
@@ -25,6 +31,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The PayPal payment is captured by the server instead of the browser, so
+  an order whose reservation expired is never charged.
 - Prices and tax rates are stored as exact decimals, and totals are computed
   in cents, so the total shown is always the amount charged. Each order keeps
   the tax rate it was created with.

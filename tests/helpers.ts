@@ -101,15 +101,25 @@ interface OrderLine {
 export async function insertOrder(
   userId: string,
   lines: OrderLine[],
-  data: { transactionId?: string; paidAt?: Date; status?: OrderStatus } = {}
+  data: {
+    transactionId?: string;
+    paidAt?: Date;
+    status?: OrderStatus;
+    reservedUntil?: Date;
+  } = {}
 ) {
+  // An order with paidAt is paid unless a status is given.
+  const status = data.status ?? (data.paidAt ? "paid" : "pending");
+
   return prisma.order.create({
     data: {
       userId,
       tax: 15,
       deliveryAddress: deliveryAddress,
-      // An order with paidAt is paid unless a status is given.
-      status: data.status ?? (data.paidAt ? "paid" : "pending"),
+      status,
+      // Pending orders get a reservation that hasn't ended.
+      reservedUntil:
+        status === "pending" ? new Date(Date.now() + 15 * 60_000) : null,
       ...data,
       orderProducts: {
         create: lines.map((l) => ({

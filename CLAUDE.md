@@ -73,9 +73,22 @@ arguments, whatever page renders it.
   decremented inside the order transaction, with a conditional update
   (`stock >= quantity`); the database also has `CHECK (stock >= 0)`.
 - The PayPal order is created on the server (`createPayPalOrder`) with the
-  total from the database, and `paypalCheckPayment` finds the order by the
-  stored `transactionId` and requires a completed capture with the same
-  invoice id, currency and amount. It is idempotent.
+  total from the database. A capture pays an order only if it is completed
+  and has the same invoice id, currency and amount (`captureMatchesOrder` in
+  `src/lib/payments.ts`), and the order is found by the stored
+  `transactionId`, never by the invoice id PayPal reports. The PayPal HTTP
+  client is `src/lib/paypal.ts`; tests fake it with `tests/paypal-mock.ts`.
+- Orders move through `pending -> paid -> shipped -> delivered`,
+  `pending -> cancelled` and `paid -> refunded` only through `transitionOrder`
+  (`src/lib/order-status.ts`): a conditional update that also records the
+  event of the timeline. Cancelling restocks in the same transaction.
+- An unpaid order holds its stock until `reservedUntil`
+  (`RESERVATION_MINUTES`); `expireReservations` (`src/lib/reservations.ts`)
+  cancels and restocks it after that. It runs before placing an order, when
+  an order is viewed and from the cron route. The payment is captured on the
+  server (`capturePayPalOrder`), which first extends the reservation with a
+  conditional update so it can't expire mid-capture, and doesn't charge if it
+  already expired.
 - Cloudinary uploads happen before the transaction (it can't include network
   calls): if saving fails, the uploaded images are deleted.
 
