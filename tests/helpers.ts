@@ -51,10 +51,17 @@ export async function createUser(role: Role = "user") {
   return user;
 }
 
+export const stockOf = async (productId: string, size: Size) =>
+  (
+    await prisma.productVariant.findUniqueOrThrow({
+      where: { productId_size: { productId, size } },
+    })
+  ).stock;
+
+// stock maps each size the product is offered in to its stock.
 export async function createProduct({
   price = 10,
-  inStock = 5,
-  sizes = ["M", "L"] as Size[],
+  stock = { M: 5, L: 5 } as Partial<Record<Size, number>>,
 } = {}) {
   sequence++;
   const category = await prisma.category.create({
@@ -72,9 +79,13 @@ export async function createProduct({
       description: "Test product",
       slug: `product-${sequence}`,
       price,
-      inStock,
-      sizes,
       categoryId: category.id,
+      variants: {
+        create: Object.entries(stock).map(([size, stock]) => ({
+          size: size as Size,
+          stock,
+        })),
+      },
     },
   });
 }

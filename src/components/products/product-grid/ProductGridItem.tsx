@@ -12,6 +12,7 @@ interface Props {
 
 export const ProductGridItem = ({ product }: Props) => {
   const [displayImage, setDisplayImage] = useState(product.images.at(0)?.url);
+  const soldOut = product.variants.every((v) => v.stock === 0);
 
   return (
     <div className="rounded-md overflow-hidden fade-in">
@@ -31,6 +32,9 @@ export const ProductGridItem = ({ product }: Props) => {
           {product.title}
         </Link>
         <span className="font-bold">{currencyFormat(product.price)}</span>
+        {soldOut && (
+          <span className="text-sm font-bold text-red-600">Sold out</span>
+        )}
       </div>
     </div>
   );

@@ -5,13 +5,18 @@ export interface Image {
   id: string;
 }
 
+export interface ProductVariant {
+  size: Size;
+  stock: number;
+}
+
 export interface Product {
   id: string;
   description: string;
   images: Image[];
-  inStock: number;
   price: number;
-  sizes: Size[];
+  // Sizes the product is offered in, ordered from smallest to largest.
+  variants: ProductVariant[];
   slug: string;
   title: string;
   categoryId: string;
@@ -35,6 +40,7 @@ export interface CartProduct {
   price: number;
   title: string;
   image?: string;
+  // Stock of this size when it was added to the cart.
   inStock: number;
 }
 

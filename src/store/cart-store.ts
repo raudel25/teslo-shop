@@ -25,10 +25,15 @@ export const cartStore = create<State>()(
           return;
         }
 
+        // Adding the same size again can't go over its stock.
         set({
           products: products.map((p) =>
             p.id === product.id && p.size === product.size
-              ? { ...p, quantity: (p.quantity += product.quantity) }
+              ? {
+                  ...p,
+                  inStock: product.inStock,
+                  quantity: Math.min(p.quantity + product.quantity, product.inStock),
+                }
               : p
           ),
         });

@@ -4,6 +4,7 @@ import { getPaginatedProducts } from "@/actions/product/getProduct";
 import { Pagination, ProductImage, Title } from "@/components";
 import { currencyFormat, isNumber } from "@/utils";
 
+import clsx from "clsx";
 import Link from "next/link";
 
 interface Props {
@@ -60,13 +61,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                 scope="col"
                 className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
               >
-                In Stock
-              </th>
-              <th
-                scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
-              >
-                Sizes
+                Stock by size
               </th>
             </tr>
           </thead>
@@ -103,12 +98,15 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   {product.category}
                 </td>
 
-                <td className="text-sm text-gray-900 font-bold px-6 py-4 whitespace-nowrap">
-                  {product.inStock}
-                </td>
-
-                <td className="text-sm text-gray-900 font-bold px-6 py-4 whitespace-nowrap">
-                  {product.sizes.join(", ")}
+                <td className="text-sm text-gray-900 px-6 py-4 whitespace-nowrap">
+                  {product.variants.map(({ size, stock }) => (
+                    <span
+                      key={size}
+                      className={clsx("mr-3", { "text-red-600": stock === 0 })}
+                    >
+                      {size} <b>{stock}</b>
+                    </span>
+                  ))}
                 </td>
               </tr>
             ))}

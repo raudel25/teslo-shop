@@ -2,6 +2,7 @@
 
 import { Address, ApiResponse, Order, Size } from "@/interfaces";
 import { TAX_PERCENT } from "@/conf/order";
+import { SIZES } from "@/conf/sizes";
 import { getSessionUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
@@ -29,7 +30,7 @@ const orderProductsSchema = z
     z.object({
       productId: z.string().uuid(),
       quantity: z.number().int().positive(),
-      size: z.enum(["XS", "S", "M", "L", "XL", "XXL", "XXXL"]),
+      size: z.enum(SIZES),
     })
   )
   .min(1);
@@ -51,45 +52,39 @@ export async function createOrder(
 
   const lines = productsParsed.data;
 
-  // The same product can appear several times with different sizes, but the
-  // stock is per product, so it's checked against the total quantity.
-  const quantityByProduct = new Map<string, number>();
-  lines.forEach((l) =>
-    quantityByProduct.set(
-      l.productId,
-      (quantityByProduct.get(l.productId) ?? 0) + l.quantity
-    )
-  );
+  const productIds = Array.from(new Set(lines.map((l) => l.productId)));
 
   const tax = TAX_PERCENT;
 
   try {
     const order = await prisma.$transaction(async (tx) => {
       const products = await tx.product.findMany({
-        where: { id: { in: Array.from(quantityByProduct.keys()) } },
+        where: { id: { in: productIds } },
+        include: { variants: { select: { size: true } } },
       });
 
-      if (products.length !== quantityByProduct.size)
+      if (products.length !== productIds.length)
         throw new UserFacingError("Not found product");
 
-      for (const line of lines) {
-        const product = products.find((p) => p.id === line.productId)!;
-        if (!product.sizes.includes(line.size))
-          throw new UserFacingError(`Size ${line.size} not available for ${product.title}`);
-      }
+      // Each line decrements its own quantity, so repeated lines of the same
+      // size are covered too: the second one finds the reduced stock.
+      for (const { productId, size, quantity } of lines) {
+        const product = products.find((p) => p.id === productId)!;
+        if (!product.variants.some((v) => v.size === size))
+          throw new UserFacingError(`Size ${size} not available for ${product.title}`);
 
-      // Conditional decrement: the row is only updated if there is enough
-      // stock at that moment, so concurrent orders can't oversell.
-      for (const [productId, quantity] of Array.from(quantityByProduct)) {
-        const { count } = await tx.product.updateMany({
-          where: { id: productId, inStock: { gte: quantity } },
-          data: { inStock: { decrement: quantity } },
+        // Conditional decrement: the row is only updated if there is enough
+        // stock of that size at that moment, so concurrent orders can't
+        // oversell.
+        const { count } = await tx.productVariant.updateMany({
+          where: { productId, size, stock: { gte: quantity } },
+          data: { stock: { decrement: quantity } },
         });
 
-        if (count === 0) {
-          const product = products.find((p) => p.id === productId)!;
-          throw new UserFacingError(`Not enough stock for ${product.title}`);
-        }
+        if (count === 0)
+          throw new UserFacingError(
+            `Not enough stock for ${product.title} (${size})`
+          );
       }
 
       const order = await tx.order.create({

@@ -4,10 +4,13 @@ import { createOrder } from "@/actions/order/createOrder";
 import { getOrder } from "@/actions/order/getOrder";
 import { TAX_PERCENT } from "@/conf/order";
 import type { Address, Size } from "@/interfaces";
-import { createProduct, createUser, deliveryAddress, loginAs } from "./helpers";
-
-const stockOf = async (id: string) =>
-  (await prisma.product.findUniqueOrThrow({ where: { id } })).inStock;
+import {
+  createProduct,
+  createUser,
+  deliveryAddress,
+  loginAs,
+  stockOf,
+} from "./helpers";
 
 const line = (productId: string, quantity: number, size: Size = "M") => ({
   productId,
@@ -24,9 +27,9 @@ describe("createOrder", () => {
     expect(res).toEqual({ ok: false, message: "Unauthorized" });
   });
 
-  it("uses the database price and decrements the stock", async () => {
+  it("uses the database price and decrements the stock of the size", async () => {
     const user = await createUser();
-    const product = await createProduct({ price: 25, inStock: 5 });
+    const product = await createProduct({ price: 25, stock: { M: 5, L: 5 } });
     loginAs(user);
 
     // Extra fields sent by the client (like a price) must be ignored.
@@ -39,7 +42,8 @@ describe("createOrder", () => {
     });
     expect(orderLine.price.toString()).toBe("25");
     expect(orderLine.quantity).toBe(2);
-    expect(await stockOf(product.id)).toBe(3);
+    expect(await stockOf(product.id, "M")).toBe(3);
+    expect(await stockOf(product.id, "L")).toBe(5);
   });
 
   it("stores cent prices exactly and returns plain numbers", async () => {
@@ -75,12 +79,12 @@ describe("createOrder", () => {
     ["fractional", 1.5],
   ])("rejects a %s quantity", async (_, quantity) => {
     loginAs(await createUser());
-    const product = await createProduct({ inStock: 5 });
+    const product = await createProduct({ stock: { M: 5 } });
 
     const res = await createOrder(deliveryAddress, [line(product.id, quantity)]);
 
     expect(res.ok).toBe(false);
-    expect(await stockOf(product.id)).toBe(5);
+    expect(await stockOf(product.id, "M")).toBe(5);
   });
 
   it("rejects an empty order", async () => {
@@ -91,18 +95,61 @@ describe("createOrder", () => {
 
   it("rejects a size the product doesn't offer", async () => {
     loginAs(await createUser());
-    const product = await createProduct({ sizes: ["M"] });
+    const product = await createProduct({ stock: { M: 5 } });
 
     const res = await createOrder(deliveryAddress, [line(product.id, 1, "XL")]);
 
-    expect(res.ok).toBe(false);
-    expect(await stockOf(product.id)).toBe(5);
+    expect(res).toEqual({
+      ok: false,
+      message: `Size XL not available for ${product.title}`,
+    });
+    expect(await stockOf(product.id, "M")).toBe(5);
   });
 
-  it("rolls back every stock change when one product has no stock", async () => {
+  it("rejects a sold out size even if other sizes have stock", async () => {
     loginAs(await createUser());
-    const available = await createProduct({ inStock: 5 });
-    const scarce = await createProduct({ inStock: 1 });
+    const product = await createProduct({ stock: { M: 0, L: 10 } });
+
+    const res = await createOrder(deliveryAddress, [line(product.id, 1, "M")]);
+
+    expect(res).toEqual({
+      ok: false,
+      message: `Not enough stock for ${product.title} (M)`,
+    });
+    expect(await stockOf(product.id, "L")).toBe(10);
+  });
+
+  it("tracks the stock of each size independently", async () => {
+    loginAs(await createUser());
+    const product = await createProduct({ stock: { M: 2, L: 2 } });
+
+    const res = await createOrder(deliveryAddress, [
+      line(product.id, 2, "M"),
+      line(product.id, 2, "L"),
+    ]);
+
+    expect(res.ok).toBe(true);
+    expect(await stockOf(product.id, "M")).toBe(0);
+    expect(await stockOf(product.id, "L")).toBe(0);
+  });
+
+  it("adds up repeated lines of the same size before checking stock", async () => {
+    loginAs(await createUser());
+    const product = await createProduct({ stock: { M: 3 } });
+
+    const res = await createOrder(deliveryAddress, [
+      line(product.id, 2, "M"),
+      line(product.id, 2, "M"),
+    ]);
+
+    expect(res.ok).toBe(false);
+    expect(await stockOf(product.id, "M")).toBe(3);
+  });
+
+  it("rolls back every stock change when one line has no stock", async () => {
+    loginAs(await createUser());
+    const available = await createProduct({ stock: { M: 5 } });
+    const scarce = await createProduct({ stock: { M: 1 } });
 
     const res = await createOrder(deliveryAddress, [
       line(available.id, 2),
@@ -110,36 +157,37 @@ describe("createOrder", () => {
     ]);
 
     expect(res.ok).toBe(false);
-    expect(await stockOf(available.id)).toBe(5);
-    expect(await stockOf(scarce.id)).toBe(1);
+    expect(await stockOf(available.id, "M")).toBe(5);
+    expect(await stockOf(scarce.id, "M")).toBe(1);
     expect(await prisma.order.count()).toBe(0);
-  });
-
-  it("checks the stock against the total quantity across sizes", async () => {
-    loginAs(await createUser());
-    const product = await createProduct({ inStock: 3, sizes: ["M", "L"] });
-
-    const res = await createOrder(deliveryAddress, [
-      line(product.id, 2, "M"),
-      line(product.id, 2, "L"),
-    ]);
-
-    expect(res.ok).toBe(false);
-    expect(await stockOf(product.id)).toBe(3);
   });
 
   it("does not oversell under concurrent orders", async () => {
     loginAs(await createUser());
-    const product = await createProduct({ inStock: 3 });
+    const product = await createProduct({ stock: { M: 3, L: 100 } });
 
     const results = await Promise.all(
       Array.from({ length: 10 }, () =>
-        createOrder(deliveryAddress, [line(product.id, 1)])
+        createOrder(deliveryAddress, [line(product.id, 1, "M")])
       )
     );
 
     expect(results.filter((r) => r.ok)).toHaveLength(3);
-    expect(await stockOf(product.id)).toBe(0);
+    expect(await stockOf(product.id, "M")).toBe(0);
+    expect(await stockOf(product.id, "L")).toBe(100);
     expect(await prisma.order.count()).toBe(3);
+  });
+
+  it("can't take the stock below zero even bypassing the action", async () => {
+    const product = await createProduct({ stock: { M: 1 } });
+
+    // The CHECK constraint is the last line of defense.
+    await expect(
+      prisma.productVariant.update({
+        where: { productId_size: { productId: product.id, size: "M" } },
+        data: { stock: { decrement: 2 } },
+      })
+    ).rejects.toThrow();
+    expect(await stockOf(product.id, "M")).toBe(1);
   });
 });

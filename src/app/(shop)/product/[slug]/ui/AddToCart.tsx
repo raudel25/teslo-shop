@@ -1,46 +1,64 @@
 "use client";
 
 import { QuantitySelector, SizeSelector } from "@/components";
-import { Product } from "@/interfaces";
+import { Product, Size } from "@/interfaces";
 import { cartStore } from "@/store";
-import { Size } from "@prisma/client";
 import { useState } from "react";
 
 interface Props {
   product: Product;
 }
 
+const LOW_STOCK = 3;
+
 export const AddToCart = ({ product }: Props) => {
-  const [size, setSize] = useState<Size>(product.sizes[0]);
+  const firstAvailable = product.variants.find((v) => v.stock > 0)?.size;
+
+  const [size, setSize] = useState<Size | undefined>(firstAvailable);
   const [quantity, setQuantity] = useState<number>(1);
   const { addProduct } = cartStore();
+
+  const stock = product.variants.find((v) => v.size === size)?.stock ?? 0;
+
+  if (!firstAvailable)
+    return <p className="my-5 text-lg font-bold text-red-600">Sold out</p>;
+
+  const onSizeChange = (newSize: Size) => {
+    setSize(newSize);
+    setQuantity(1);
+  };
 
   const addProductFunc = () => {
     addProduct({
       id: product.id,
       slug: product.slug,
       quantity: quantity,
-      size: size,
+      size: size!,
       price: product.price,
       title: product.title,
       image: product.images.at(0)?.url,
-      inStock: product.inStock,
+      inStock: stock,
     });
-    setSize(product.sizes[0]);
     setQuantity(1);
   };
 
   return (
     <>
       <SizeSelector
-        onChange={(size: Size) => setSize(size)}
-        availableSizes={product.sizes}
+        onChange={onSizeChange}
+        variants={product.variants}
         selectedSize={size}
       />
 
+      <p
+        className={stock <= LOW_STOCK ? "mb-3 text-sm text-red-600" : "mb-3 text-sm"}
+      >
+        {stock <= LOW_STOCK ? `Only ${stock} left` : `${stock} in stock`}
+      </p>
+
       <QuantitySelector
         quantity={quantity}
-        maxQuantity={product.inStock}
+        maxQuantity={stock}
         onChange={(quantity: number) => setQuantity(quantity)}
       />
 

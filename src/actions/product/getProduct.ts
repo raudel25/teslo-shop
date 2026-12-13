@@ -7,7 +7,7 @@ import {
   Product,
 } from "@/interfaces";
 import prisma from "@/lib/prisma";
-import { toProduct } from "@/lib/product-mapper";
+import { productInclude, toProduct } from "@/lib/product-mapper";
 
 interface FilterProps {
   category?: string;
@@ -20,10 +20,7 @@ export async function getPaginatedProducts(
   const products = await prisma.product.findMany({
     take: take,
     skip: (page - 1) * take,
-    include: {
-      images: { select: { url: true, id: true } },
-      category: { select: { label: true } },
-    },
+    include: productInclude,
     where: { category: { slug: category } },
   });
 
@@ -47,10 +44,7 @@ export async function getProductBySlug(
 ): Promise<ApiResponse<Product>> {
   const product = await prisma.product.findUnique({
     where: { slug: slug },
-    include: {
-      images: { select: { url: true, id: true } },
-      category: { select: { label: true } },
-    },
+    include: productInclude,
   });
 
   if (!product) return { ok: false, message: "Not found product" };
@@ -92,10 +86,7 @@ export async function searchProducts(
 
   const productsWithRelations = await prisma.product.findMany({
     where: { id: { in: productIds } },
-    include: {
-      images: { select: { url: true, id: true } },
-      category: { select: { label: true } },
-    },
+    include: productInclude,
   });
 
   return {

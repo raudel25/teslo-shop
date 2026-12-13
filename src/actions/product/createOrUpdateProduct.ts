@@ -4,7 +4,8 @@ import { ApiResponse, Product } from "@/interfaces";
 import { getAdminUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
-import { toProduct } from "@/lib/product-mapper";
+import { productInclude, toProduct } from "@/lib/product-mapper";
+import { SIZES } from "@/conf/sizes";
 import { z } from "zod";
 import { v2 as cloudinary } from "cloudinary";
 import { revalidatePath } from "next/cache";
@@ -24,13 +25,33 @@ const productSchema = z.object({
     .number()
     .min(0)
     .transform((val) => Number(val.toFixed(2))),
-  inStock: z.coerce.number().int().min(0),
   description: z.string(),
   categoryId: z.string().uuid(),
-  sizes: z
+  // Sent as JSON: [{ "size": "M", "stock": 3 }, ...]
+  variants: z
     .string()
-    .transform((val) => val.split(","))
-    .pipe(z.array(z.enum(["XS", "S", "M", "L", "XL", "XXL", "XXXL"])).min(1)),
+    .transform((val, ctx) => {
+      try {
+        return JSON.parse(val) as unknown;
+      } catch {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Invalid JSON" });
+        return z.NEVER;
+      }
+    })
+    .pipe(
+      z
+        .array(
+          z.object({
+            size: z.enum(SIZES),
+            stock: z.number().int().min(0),
+          })
+        )
+        .min(1)
+        .refine(
+          (variants) => new Set(variants.map((v) => v.size)).size === variants.length,
+          "Each size can only appear once"
+        )
+    ),
 });
 
 export async function createOrUpdateProduct(
@@ -50,7 +71,7 @@ export async function createOrUpdateProduct(
   const invalidImages = validateImages(files);
   if (invalidImages) return { ok: false, message: invalidImages };
 
-  const { id, ...product } = productParsed.data;
+  const { id, variants, ...product } = productParsed.data;
 
   // Images are uploaded before the transaction (it can't include network
   // calls), so they are removed again if saving the product fails.
@@ -76,22 +97,27 @@ export async function createOrUpdateProduct(
           data: {
             ...product,
             images: { create: images.map((img) => ({ url: img })) },
+            // Sizes left out of the form stop being offered. Past orders
+            // keep their size, they don't reference the variant.
+            variants: {
+              deleteMany: { size: { notIn: variants.map((v) => v.size) } },
+              upsert: variants.map((v) => ({
+                where: { productId_size: { productId: id, size: v.size } },
+                create: v,
+                update: { stock: v.stock },
+              })),
+            },
           },
-          include: {
-            images: { select: { url: true, id: true } },
-            category: { select: { label: true } },
-          },
+          include: productInclude,
         });
       } else {
         p = await tx.product.create({
           data: {
             ...product,
             images: { create: images.map((img) => ({ url: img })) },
+            variants: { create: variants },
           },
-          include: {
-            images: { select: { url: true, id: true } },
-            category: { select: { label: true } },
-          },
+          include: productInclude,
         });
       }
 

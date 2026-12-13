@@ -45,8 +45,10 @@ const productForm = async (
     slug: "Black Shirt  Unisex",
     description: "A shirt",
     price: "19.99",
-    inStock: "4",
-    sizes: "M,L",
+    variants: JSON.stringify([
+      { size: "M", stock: 4 },
+      { size: "L", stock: 2 },
+    ]),
     categoryId: category.id,
     ...fields,
   };
@@ -141,18 +143,69 @@ describe("createOrUpdateProduct", () => {
     expect(error).toHaveBeenCalled();
   });
 
-  it("allows a product without stock", async () => {
-    const res = await createOrUpdateProduct(await productForm({ inStock: "0" }));
+  it("creates a variant per size, sorted, allowing sold out sizes", async () => {
+    const variants = [
+      { size: "XL", stock: 0 },
+      { size: "S", stock: 3 },
+    ];
 
-    expect(res.ok).toBe(true);
-    expect(res.value?.inStock).toBe(0);
+    const res = await createOrUpdateProduct(
+      await productForm({ variants: JSON.stringify(variants) })
+    );
+
+    expect(res.value?.variants).toEqual([
+      { size: "S", stock: 3 },
+      { size: "XL", stock: 0 },
+    ]);
+  });
+
+  it("updates stock and stops offering sizes left out of the form", async () => {
+    const created = (await createOrUpdateProduct(await productForm())).value!;
+
+    const form = new FormData();
+    Object.entries({
+      id: created.id,
+      title: created.title,
+      slug: created.slug,
+      description: created.description,
+      price: "19.99",
+      categoryId: created.categoryId,
+      variants: JSON.stringify([
+        { size: "L", stock: 7 },
+        { size: "XS", stock: 1 },
+      ]),
+    }).forEach(([k, v]) => form.append(k, v));
+
+    const res = await createOrUpdateProduct(form);
+
+    expect(res.value?.variants).toEqual([
+      { size: "XS", stock: 1 },
+      { size: "L", stock: 7 },
+    ]);
+    expect(
+      await prisma.productVariant.count({ where: { productId: created.id } })
+    ).toBe(2);
   });
 
   it.each([
-    ["an unknown size", { sizes: "M,HUGE" }],
-    ["a fractional stock", { inStock: "1.5" }],
-  ])("rejects %s", async (_, fields) => {
-    const res = await createOrUpdateProduct(await productForm(fields));
+    ["an unknown size", [{ size: "HUGE", stock: 1 }]],
+    ["a fractional stock", [{ size: "M", stock: 1.5 }]],
+    ["a negative stock", [{ size: "M", stock: -1 }]],
+    ["a repeated size", [{ size: "M", stock: 1 }, { size: "M", stock: 2 }]],
+    ["no sizes", []],
+  ])("rejects %s", async (_, variants) => {
+    const res = await createOrUpdateProduct(
+      await productForm({ variants: JSON.stringify(variants) })
+    );
+
+    expect(res).toEqual({ ok: false, message: "Invalid form" });
+    expect(await prisma.product.count()).toBe(0);
+  });
+
+  it("rejects variants that aren't valid JSON", async () => {
+    const res = await createOrUpdateProduct(
+      await productForm({ variants: "M:3,L:2" })
+    );
 
     expect(res).toEqual({ ok: false, message: "Invalid form" });
   });

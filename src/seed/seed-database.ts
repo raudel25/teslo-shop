@@ -3,6 +3,14 @@ import { initialData } from "./seed";
 import bcryptjs from "bcryptjs";
 import { countries } from "./seed-country";
 
+// The sample data has one stock number per product; it's split evenly
+// across its sizes, like the migration that introduced variants.
+const splitStock = <T>(stock: number, sizes: T[]) =>
+  sizes.map((size, i) => ({
+    size,
+    stock: Math.floor(stock / sizes.length) + (i < stock % sizes.length ? 1 : 0),
+  }));
+
 async function main() {
   console.log("Seeding database");
 
@@ -31,11 +39,10 @@ async function main() {
       data: {
         title: p.title,
         description: p.description,
-        inStock: p.inStock,
         price: p.price,
         categoryId: category.id,
         slug: p.slug,
-        sizes: p.sizes,
+        variants: { create: splitStock(p.inStock, p.sizes) },
         images: { create: p.images.map((img) => ({ url: img })) },
       },
     });
