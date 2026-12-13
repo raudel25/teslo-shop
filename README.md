@@ -1,36 +1,175 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Teslo Shop
 
-## Getting Started
+[![CI](https://github.com/raudel25/teslo-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/raudel25/teslo-shop/actions/workflows/ci.yml)
 
-First, run the development server:
+A full-stack clothing store built with the Next.js App Router: catalog with search, cart and checkout, PayPal payments and an admin panel for products, categories, orders and users.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Live demo:** https://teslo-shop-phi.vercel.app
+
+![Home](docs/screenshots/home.png)
+
+| Product | Search |
+| --- | --- |
+| ![Product page](docs/screenshots/product.png) | ![Search results](docs/screenshots/search.png) |
+
+## Features
+
+**Store**
+- Catalog by category with pagination and server-side rendering
+- Search by any word in the title, plus typo-tolerant matching of short titles (Postgres `fuzzystrmatch`)
+- Cart persisted in the browser, saved delivery addresses
+- Checkout with PayPal, order history and order detail
+
+**Admin**
+- Create and edit products and categories, with image uploads to Cloudinary
+- Orders from every user and their payment status
+- User role management
+
+## Tech stack
+
+| | |
+| --- | --- |
+| Framework | Next.js 14 (App Router, Server Components, Server Actions) |
+| Language | TypeScript (strict) |
+| Database | PostgreSQL + Prisma |
+| Auth | Auth.js (credentials, JWT sessions) |
+| Payments | PayPal Orders API |
+| Images | Cloudinary |
+| Validation | Zod |
+| Client state | Zustand |
+| Styles | Tailwind CSS |
+| Testing | Vitest against a real Postgres database |
+| CI / Deploy | GitHub Actions, Vercel |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser -->|RSC / Server Actions| Next[Next.js App Router]
+    Next --> Guard[Auth guard<br/>session + DB role]
+    Guard --> Actions[Server Actions<br/>Zod validation]
+    Actions --> Prisma --> DB[(PostgreSQL)]
+    Actions --> PayPal[PayPal API]
+    Actions --> Cloudinary
+    Browser -->|PayPal buttons| PayPal
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+There is no separate API: pages are Server Components that read data through server actions, and client components call the same actions for mutations. Since every server action is a public HTTP endpoint, each one authenticates and authorizes on its own instead of trusting the page that renders it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── actions/       # Server actions, grouped by domain (order, payments, product…)
+├── app/           # Routes: (shop) store and admin, auth pages
+├── components/    # Shared UI
+├── lib/           # Prisma client, auth guard, errors, mappers
+├── store/         # Zustand stores (cart, address, UI)
+└── utils/         # Pure helpers: order totals, slugs, formatting
+tests/             # Integration tests (Vitest + Postgres)
+prisma/            # Schema and migrations
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Engineering decisions
 
-## Learn More
+### Authorization lives in every server action
+Server actions can be called directly with any arguments, so hiding a button or protecting a route in the middleware is not enough. Every action gets the user from the session (`getSessionUser` / `getAdminUser` in [`src/lib/auth-guard.ts`](src/lib/auth-guard.ts)) and never accepts a user id from the client. Admin checks read the role from the database, so a demoted admin loses access immediately instead of when their JWT expires. Orders that belong to other users return the same "not found" as missing ones, so ids can't be probed.
 
-To learn more about Next.js, take a look at the following resources:
+### The server decides what is charged
+The PayPal order is created on the server with the total computed from the prices stored in the order, so the client can't change the amount. When the payment is confirmed, the order is looked up by the PayPal id stored at creation, and the capture must be completed and match the order's invoice id, currency and exact amount. Confirming a payment twice is a no-op.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Server action
+    participant P as PayPal
+    B->>S: createPayPalOrder(orderId)
+    S->>S: owner check, total from DB
+    S->>P: create order (amount, invoice_id)
+    S-->>B: PayPal order id
+    B->>P: buyer approves and captures
+    B->>S: paypalCheckPayment(paypalOrderId)
+    S->>P: get order
+    S->>S: completed? same invoice, currency and amount?
+    S->>S: mark as paid (only once)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+### Stock can't be oversold
+Order creation runs in a single transaction. Stock is decremented with a conditional update (`WHERE "inStock" >= quantity`), so when two customers buy the last unit at the same time only one of them succeeds. Quantities of the same product in different sizes are added up before checking stock, and prices always come from the database.
 
-## Deploy on Vercel
+### Money is exact
+Prices and tax rates are stored as `DECIMAL`, and totals are computed in integer cents by a single function ([`src/utils/orderTotal.ts`](src/utils/orderTotal.ts)) used both for what the customer sees and for what PayPal charges. Each order stores the tax rate it was created with.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Errors don't leak internals
+Only errors meant for the user (`UserFacingError`) reach the client. Anything else, such as a Prisma error, is logged and replaced by a generic message.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+### External side effects are cleaned up
+Images are uploaded to Cloudinary before the product is saved, since a database transaction can't include network calls. If saving fails, or one of several uploads fails, the uploaded images are deleted, and deleting an image also removes it from Cloudinary.
+
+## Testing
+
+Integration tests run the real server actions against a real Postgres database (`<db>_test`, created and migrated automatically). Only the session, PayPal and Cloudinary are mocked.
+
+They cover:
+- **Authorization:** role changes, admin-only actions, order and address ownership, no password hashes in responses
+- **Payments:** amount, currency and invoice mismatches, incomplete captures, idempotency, PayPal errors
+- **Orders:** database prices, validation, rollback, stock across sizes, 10 concurrent orders for 3 units
+- **Catalog:** image validation and Cloudinary cleanup, slug normalization, search relevance
+
+```bash
+yarn test
+```
+
+GitHub Actions runs typecheck, lint, tests and a production build on every push and pull request.
+
+## Getting started
+
+Requirements: Node.js 22, Yarn and Docker.
+
+```bash
+# 1. Install dependencies
+yarn install
+
+# 2. Start Postgres (use DB_PORT=5433 docker compose up -d if 5432 is taken)
+docker compose up -d
+
+# 3. Configure environment variables
+cp .env.example .env
+# set AUTH_SECRET (openssl rand -base64 32); Cloudinary and PayPal sandbox
+# credentials are only needed for image uploads and payments
+
+# 4. Create the schema and load sample data
+yarn prisma migrate deploy
+yarn seed
+
+# 5. Run
+yarn dev
+```
+
+Open http://localhost:3000 and log in with one of the seeded users:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@teslo.com | 123456 |
+| User | user@teslo.com | 123456 |
+
+### Scripts
+
+| Command | |
+| --- | --- |
+| `yarn dev` | Development server |
+| `yarn test` | Integration tests |
+| `yarn typecheck` | TypeScript check |
+| `yarn lint` | ESLint |
+| `yarn build` | Apply migrations and build for production |
+| `yarn seed` | Reset the database with sample data |
+
+## Roadmap
+
+- PayPal webhook, so orders are marked as paid even if the buyer closes the tab before confirmation
+- End-to-end tests of the checkout with Playwright
+- Rate limiting on login and registration, and email verification
+- Full-text search with `pg_trgm` for better typo tolerance on long titles
+- Upgrade to Next.js 15 and a stable Auth.js release
+
+## Origin
+
+The project started from the Teslo Shop project of Fernando Herrera's Next.js course. On top of it I added the authorization model, server-side payment verification, transactional stock handling, exact money handling, the test suite and CI, along with a number of bug fixes.
