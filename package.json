@@ -7,6 +7,8 @@
     "build": "yarn prisma-deploy && next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "prisma-deploy": "yarn prisma migrate deploy && prisma generate",
     "seed": "ts-node src/seed/seed-database.ts"
   },
@@ -37,6 +39,7 @@
     "eslint-config-next": "14.2.6",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "3.2.4"
   }
 }
