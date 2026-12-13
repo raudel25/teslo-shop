@@ -16,12 +16,13 @@ A full-stack clothing store built with the Next.js App Router: catalog with sear
 
 **Store**
 - Catalog by category with pagination and server-side rendering
+- Stock per size: sold out sizes are disabled and low stock is flagged
 - Search by any word in the title, plus typo-tolerant matching of short titles (Postgres `fuzzystrmatch`)
 - Cart persisted in the browser, saved delivery addresses
 - Checkout with PayPal, order history and order detail
 
 **Admin**
-- Create and edit products and categories, with image uploads to Cloudinary
+- Create and edit products and categories, with stock per size and image uploads to Cloudinary
 - Orders from every user and their payment status
 - User role management
 
@@ -92,8 +93,10 @@ sequenceDiagram
     S->>S: mark as paid (only once)
 ```
 
-### Stock can't be oversold
-Order creation runs in a single transaction. Stock is decremented with a conditional update (`WHERE "inStock" >= quantity`), so when two customers buy the last unit at the same time only one of them succeeds. Quantities of the same product in different sizes are added up before checking stock, and prices always come from the database.
+### Stock is tracked per size and can't be oversold
+Each size of a product is a variant with its own stock (`ProductVariant`), so a shirt can be sold out in M and still available in L. Order creation runs in a single transaction and decrements each variant with a conditional update (`WHERE stock >= quantity`): when two customers buy the last unit at the same time, only one of them succeeds. A `CHECK (stock >= 0)` constraint in the database backs this up, and prices always come from the database.
+
+Introducing variants needed a data migration: the old per-product stock was split evenly across its sizes before dropping the old columns.
 
 ### Money is exact
 Prices and tax rates are stored as `DECIMAL`, and totals are computed in integer cents by a single function ([`src/utils/orderTotal.ts`](src/utils/orderTotal.ts)) used both for what the customer sees and for what PayPal charges. Each order stores the tax rate it was created with.
@@ -111,8 +114,8 @@ Integration tests run the real server actions against a real Postgres database (
 They cover:
 - **Authorization:** role changes, admin-only actions, order and address ownership, no password hashes in responses
 - **Payments:** amount, currency and invoice mismatches, incomplete captures, idempotency, PayPal errors
-- **Orders:** database prices, validation, rollback, stock across sizes, 10 concurrent orders for 3 units
-- **Catalog:** image validation and Cloudinary cleanup, slug normalization, search relevance
+- **Orders:** database prices, validation, rollback, independent stock per size, 10 concurrent orders for the last 3 units of a size
+- **Catalog:** variants validation and updates, image validation and Cloudinary cleanup, slug normalization, search relevance
 
 ```bash
 yarn test
