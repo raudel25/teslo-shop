@@ -59,15 +59,7 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
               {order.paidAt != null || isAdmin ? (
                 getOrderState()
               ) : (
-                <PayPalBtn
-                  orderId={order.id}
-                  amount={
-                    order.orderProducts.reduce(
-                      (price, item) => item.quantity * item.price + price,
-                      0
-                    ) * 1.15
-                  }
-                />
+                <PayPalBtn orderId={order.id} />
               )}
             </div>
           </div>

@@ -4,13 +4,64 @@ import { ApiResponse } from "@/interfaces";
 import { PayPalOrderStatusResponse } from "@/interfaces/paypal-interface";
 import { getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
+import { centsToAmount, getOrderTotalCents } from "@/utils";
 import { revalidatePath } from "next/cache";
+
+const CURRENCY = "USD";
+
+// The PayPal order is created on the server so the client can't choose the
+// amount: it's always computed from the prices stored in the order.
+export async function createPayPalOrder(
+  orderId: string
+): Promise<ApiResponse<string>> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "Unauthorized" };
+
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, userId: user.id },
+    include: { orderProducts: { select: { price: true, quantity: true } } },
+  });
+
+  if (!order) return { ok: false, message: "Not found order" };
+  if (order.paidAt) return { ok: false, message: "The order is already paid" };
+
+  const authToken = await getPayPalBearerToken();
+  if (!authToken)
+    return { ok: false, message: "Cant not get authentication token" };
+
+  const totalCents = getOrderTotalCents(order.orderProducts, order.tax);
+
+  const paypalOrderId = await createPayPalCheckoutOrder(
+    order.id,
+    centsToAmount(totalCents),
+    authToken
+  );
+  if (!paypalOrderId)
+    return { ok: false, message: "Cant not create the PayPal order" };
+
+  await prisma.order.update({
+    where: { id: order.id },
+    data: { transactionId: paypalOrderId },
+  });
+
+  return { ok: true, value: paypalOrderId };
+}
 
 export async function paypalCheckPayment(
   paypalTransactionId: string
 ): Promise<ApiResponse<{}>> {
   const user = await getSessionUser();
   if (!user) return { ok: false, message: "Unauthorized" };
+
+  // Look the order up by the PayPal id we stored, never by the invoice_id
+  // reported back by PayPal (it's set when the PayPal order is created).
+  const order = await prisma.order.findFirst({
+    where: { transactionId: paypalTransactionId, userId: user.id },
+    include: { orderProducts: { select: { price: true, quantity: true } } },
+  });
+
+  if (!order) return { ok: false, message: "Not found order" };
+  if (order.paidAt) return { ok: true };
 
   const authToken = await getPayPalBearerToken();
 
@@ -30,26 +81,40 @@ export async function paypalCheckPayment(
     };
   }
 
-  const { status, purchase_units } = resp;
-  const { invoice_id: orderId } = purchase_units[0];
+  const purchaseUnit = resp.purchase_units?.[0];
+  const capture = purchaseUnit?.payments?.captures?.find(
+    (c) => c.status === "COMPLETED"
+  );
 
-  if (status !== "COMPLETED") {
+  if (resp.status !== "COMPLETED" || !capture) {
     return {
       ok: false,
       message: "Not yet paid on PayPal",
     };
   }
 
-  const { count } = await prisma.order.updateMany({
-    where: { id: orderId, userId: user.id },
+  const expectedCents = getOrderTotalCents(order.orderProducts, order.tax);
+  const paidCents = Math.round(Number(capture.amount.value) * 100);
+
+  if (
+    purchaseUnit.invoice_id !== order.id ||
+    capture.amount.currency_code !== CURRENCY ||
+    paidCents !== expectedCents
+  ) {
+    return {
+      ok: false,
+      message: "The payment does not match the order",
+    };
+  }
+
+  await prisma.order.updateMany({
+    where: { id: order.id, paidAt: null },
     data: {
       paidAt: new Date(),
     },
   });
 
-  if (count === 0) return { ok: false, message: "Not found order" };
-
-  revalidatePath(`/orders/${orderId}`);
+  revalidatePath(`/orders/${order.id}`);
 
   return { ok: true };
 }
@@ -78,11 +143,51 @@ const getPayPalBearerToken = async (): Promise<string | null> => {
   };
 
   try {
-    const result = await fetch(oauth2Url, {
+    const resp = await fetch(oauth2Url, {
       ...requestOptions,
       cache: "no-store",
-    }).then((r) => r.json());
-    return result.access_token;
+    });
+    if (!resp.ok) return null;
+
+    const result = await resp.json();
+    return result.access_token ?? null;
+  } catch (error) {
+    return null;
+  }
+};
+
+const createPayPalCheckoutOrder = async (
+  orderId: string,
+  amount: string,
+  bearerToken: string
+): Promise<string | null> => {
+  const myHeaders = new Headers();
+  myHeaders.append("Content-Type", "application/json");
+  myHeaders.append("Authorization", `Bearer ${bearerToken}`);
+
+  const requestOptions = {
+    method: "POST",
+    headers: myHeaders,
+    body: JSON.stringify({
+      intent: "CAPTURE",
+      purchase_units: [
+        {
+          invoice_id: orderId,
+          amount: { value: amount, currency_code: CURRENCY },
+        },
+      ],
+    }),
+  };
+
+  try {
+    const resp = await fetch(process.env.PAYPAL_ORDERS_URL ?? "", {
+      ...requestOptions,
+      cache: "no-store",
+    });
+    if (!resp.ok) return null;
+
+    const result = await resp.json();
+    return result.id ?? null;
   } catch (error) {
     return null;
   }
@@ -106,8 +211,10 @@ const verifyPayPalPayment = async (
     const resp = await fetch(paypalOrderUrl, {
       ...requestOptions,
       cache: "no-store",
-    }).then((r) => r.json());
-    return resp;
+    });
+    if (!resp.ok) return null;
+
+    return await resp.json();
   } catch (error) {
     return null;
   }
