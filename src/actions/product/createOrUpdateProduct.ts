@@ -6,13 +6,14 @@ import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { v2 as cloudinary } from "cloudinary";
 import { revalidatePath } from "next/cache";
+import { toSlug } from "@/utils";
 
 cloudinary.config(process.env.CLOUDINARY_URL ?? "");
 
 const productSchema = z.object({
   id: z.string().uuid().optional().nullable(),
   title: z.string().min(3).max(255),
-  slug: z.string().min(3).max(255),
+  slug: z.string().transform(toSlug).pipe(z.string().min(3).max(255)),
   price: z.coerce
     .number()
     .min(0)
@@ -48,7 +49,6 @@ export async function createOrUpdateProduct(
   const images = responseImages.value!;
 
   const { id, ...product } = productParsed.data;
-  product.slug = product.slug.toLocaleLowerCase().replace("/ /g", "-").trim();
 
   try {
     const p = await prisma.$transaction(async (tx) => {

@@ -6,13 +6,14 @@ import prisma from "@/lib/prisma";
 import { Category } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { toSlug } from "@/utils";
 
 const categorySchema = z.object({
   id: z.string().uuid().optional().nullable(),
   title: z.string().min(3).max(255),
   subTitle: z.string().min(3).max(255).optional().nullable(),
   label: z.string().min(3).max(255),
-  slug: z.string().min(3).max(255),
+  slug: z.string().transform(toSlug).pipe(z.string().min(3).max(255)),
   isMain: z.preprocess((val) => {
     if (typeof val === "string") {
       return val.toLowerCase() === "true";
