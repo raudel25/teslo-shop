@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based
+on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Stock per size: each size of a product has its own stock. Sold out sizes
+  are disabled on the product page, the remaining units of the selected size
+  are shown ("Only 1 left" from 3 or less), products with no stock in any
+  size show "Sold out", and the admin edits the stock of every size. The
+  migration splits the previous stock of each product evenly across its
+  sizes (7 units in 3 sizes become 3, 2 and 2).
+- Integration tests of the server actions against a real Postgres database
+  (`yarn test`), and CI on GitHub Actions (typecheck, lint, tests and build).
+- `docker compose up -d` starts the database for development, and
+  `.env.example` lists every variable the app needs.
+
+### Changed
+
+- Prices and tax rates are stored as exact decimals, and totals are computed
+  in cents, so the total shown is always the amount charged. Each order keeps
+  the tax rate it was created with.
+- Search matches the term anywhere in the title or slug: "jacket" finds
+  "Men's Quilted Shirt Jacket".
+- Unexpected errors show a generic message instead of the internal error.
+- Product images can be JPEG, PNG, WebP or AVIF, up to 5 MB and 10 per upload.
+- Products can have zero stock.
+
+### Fixed
+
+- An order can no longer sell more units than are in stock, also when
+  several customers buy the last units at the same time.
+- Users who registered with uppercase letters in their email can log in.
+- Slugs with spaces are normalized (`Black Shirt` becomes `black-shirt`),
+  also for categories.
+- Failed image uploads no longer break the product form or leave orphan
+  images in Cloudinary, and deleting an image also removes it from Cloudinary.
+- Editing a product refreshes its page.
+- Search results are sorted by relevance, and search works on databases that
+  were not seeded.
+- Orders with products without images no longer fail to load.
+- Prices show two decimals in the cart and in orders (instead of values like
+  `$59.970000000000006`).
+- The store has side margins on mobile, and the product slideshow no longer
+  overflows the screen.
+- The "Add to cart" button said "Add to car".
+- The seed script no longer fails or leaves the database half filled.
+
+### Security
+
+- Every server action checks the session: users could promote themselves to
+  admin, edit products or read other users' orders and addresses by calling
+  the actions directly. Admin checks use the role in the database, so a
+  demoted admin loses access at once.
+- PayPal orders are created on the server with the total of the order, and a
+  payment is only accepted if it is completed and matches the order's
+  invoice, currency and exact amount.
+- The list of users no longer includes password hashes.
+- `.env` is no longer in the repository. The Cloudinary key that was
+  committed must be rotated.
+
+## [0.1.0] - 2026-12-10
+
+### Added
+
+- Store with catalog by category, search, cart, checkout with PayPal and
+  order history.
+- Admin panel for products, categories, orders and users.

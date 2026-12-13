@@ -1,6 +1,6 @@
 # Teslo Shop
 
-[![CI](https://github.com/raudel25/teslo-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/raudel25/teslo-shop/actions/workflows/ci.yml)
+[![CI](https://github.com/raudel25/teslo-shop/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/raudel25/teslo-shop/actions/workflows/ci.yml)
 
 A full-stack clothing store built with the Next.js App Router: catalog with search, cart and checkout, PayPal payments and an admin panel for products, categories, orders and users.
 

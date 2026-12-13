@@ -1,9 +1,16 @@
+# Typecheck, lint, tests and build: on every push (except main, whose pushes
+# run the release workflow, which calls this one) and on every pull request.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches-ignore: [main]
   pull_request:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
