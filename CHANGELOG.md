@@ -7,6 +7,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Order lifecycle: orders are awaiting payment, paid, shipped, delivered,
+  cancelled or refunded, and show the history of their changes. The admin
+  marks orders as shipped and delivered, and customers can cancel unpaid
+  orders, which returns their units to stock. Existing orders become paid or
+  awaiting payment.
 - Stock per size: each size of a product has its own stock. Sold out sizes
   are disabled on the product page, the remaining units of the selected size
   are shown ("Only 1 left" from 3 or less), products with no stock in any

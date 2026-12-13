@@ -3,6 +3,7 @@
 import { ApiResponse } from "@/interfaces";
 import { PayPalOrderStatusResponse } from "@/interfaces/paypal-interface";
 import { getSessionUser } from "@/lib/auth-guard";
+import { transitionOrder } from "@/lib/order-status";
 import prisma from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { centsToAmount, getOrderTotalCents } from "@/utils";
@@ -119,12 +120,9 @@ export async function paypalCheckPayment(
     };
   }
 
-  await prisma.order.updateMany({
-    where: { id: order.id, paidAt: null },
-    data: {
-      paidAt: new Date(),
-    },
-  });
+  await prisma.$transaction((tx) =>
+    transitionOrder(tx, order.id, "paid", { data: { paidAt: new Date() } })
+  );
 
   revalidatePath(`/orders/${order.id}`);
 

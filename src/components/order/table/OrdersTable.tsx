@@ -1,6 +1,6 @@
 import { Order } from "@/interfaces";
 import Link from "next/link";
-import { IoCardOutline } from "react-icons/io5";
+import { OrderStatusBadge } from "../status/OrderStatusBadge";
 
 interface Props {
   orders: Order[];
@@ -53,17 +53,7 @@ export const OrdersTable = ({ orders, isAdmin }: Props) => {
                 {order.deliveryAddress?.lastName}
               </td>
               <td className="flex items-center text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                {order.paidAt != null ? (
-                  <>
-                    <IoCardOutline className="text-green-800" />
-                    <span className="mx-2 text-green-800">Paid</span>
-                  </>
-                ) : (
-                  <>
-                    <IoCardOutline className="text-red-800" />
-                    <span className="mx-2 text-red-800">Not paid</span>
-                  </>
-                )}
+                <OrderStatusBadge status={order.status} />
               </td>
               <td className="text-sm text-gray-900 font-light px-6 ">
                 <Link

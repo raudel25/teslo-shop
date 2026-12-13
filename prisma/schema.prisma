@@ -23,6 +23,17 @@ enum Size {
   XXXL
 }
 
+// pending -> paid -> shipped -> delivered; pending -> cancelled;
+// paid -> refunded. See src/lib/order-status.ts.
+enum OrderStatus {
+  pending
+  paid
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
 enum Role {
   admin
   user
@@ -111,9 +122,10 @@ model Address {
 }
 
 model Order {
-  id     String    @id @default(uuid())
+  id     String      @id @default(uuid())
   // Percentage, e.g. 15 for 15%
-  tax    Decimal   @db.Decimal(5, 2)
+  tax    Decimal     @db.Decimal(5, 2)
+  status OrderStatus @default(pending)
   paidAt DateTime?
 
   createdAt DateTime @default(now())
@@ -127,6 +139,21 @@ model Order {
   deliveryAddress Json
 
   transactionId String?
+
+  events OrderEvent[]
+}
+
+// History of the status changes of an order, shown as its timeline.
+model OrderEvent {
+  id        String      @id @default(uuid())
+  status    OrderStatus
+  note      String?
+  createdAt DateTime    @default(now())
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  @@index([orderId, createdAt])
 }
 
 model OrderProduct {

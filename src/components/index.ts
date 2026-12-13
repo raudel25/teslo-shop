@@ -22,3 +22,6 @@ export * from "./order/summary/OrderSummary";
 export * from "./order/product-in-order/ProductInOrder";
 export * from "./order/page/OrderPage";
 export * from "./order/paypal-btn/PayPalBtn";
+export * from "./order/status/OrderStatusBadge";
+export * from "./order/status/OrderTimeline";
+export * from "./order/status/OrderActions";

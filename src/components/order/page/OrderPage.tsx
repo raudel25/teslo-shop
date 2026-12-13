@@ -1,13 +1,14 @@
 import {
   DeliveryAddressSummary,
+  OrderActions,
+  OrderStatusBadge,
   OrderSummary,
+  OrderTimeline,
   PayPalBtn,
   ProductInOrder,
   Title,
 } from "@/components";
 import { Country, Order } from "@/interfaces";
-import clsx from "clsx";
-import { IoCartOutline } from "react-icons/io5";
 
 interface Props {
   id: string;
@@ -17,21 +18,6 @@ interface Props {
 }
 
 export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
-  const getOrderState = () => (
-    <div
-      className={clsx(
-        "flex items-center rounded-lg py-2 px-3.5 text-xs font-bold text-white mb-5",
-        {
-          "bg-red-500": order.paidAt == null,
-          "bg-green-700": order.paidAt != null,
-        }
-      )}
-    >
-      <IoCartOutline size={20} />
-      <span className="mx-2">{order.paidAt == null ? "Not paid" : "Paid"}</span>
-    </div>
-  );
-
   return (
     <div className="flex justify-center items-center mb-72">
       <div className="flex flex-col w-[1000px]">
@@ -39,7 +25,15 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
           <div className="flex flex-col mt-5">
-            {getOrderState()}
+            <div className="mb-5">
+              <OrderStatusBadge status={order.status} />
+            </div>
+            <OrderTimeline events={order.events} />
+            <OrderActions
+              orderId={order.id}
+              status={order.status}
+              isAdmin={isAdmin}
+            />
             {order.orderProducts.map((p, idx) => (
               <ProductInOrder key={idx} p={p} />
             ))}
@@ -55,13 +49,11 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
 
             <OrderSummary products={order.orderProducts} taxPercent={order.tax} />
 
-            <div className="mt-5">
-              {order.paidAt != null || isAdmin ? (
-                getOrderState()
-              ) : (
+            {order.status === "pending" && !isAdmin && (
+              <div className="mt-5">
                 <PayPalBtn orderId={order.id} />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

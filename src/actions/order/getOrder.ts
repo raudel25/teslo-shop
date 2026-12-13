@@ -38,6 +38,7 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: {
+      events: { orderBy: { createdAt: "asc" } },
       orderProducts: {
         include: {
           product: {
@@ -79,6 +80,7 @@ export async function getOrdersByUser({
     orderBy: { createdAt: "desc" },
     where: { userId: userId },
     include: {
+      events: { orderBy: { createdAt: "asc" } },
       orderProducts: {
         include: {
           product: {
@@ -120,6 +122,7 @@ export async function getOrders({
     skip: (page - 1) * take,
     orderBy: { createdAt: "desc" },
     include: {
+      events: { orderBy: { createdAt: "asc" } },
       orderProducts: {
         include: {
           product: {

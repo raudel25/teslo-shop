@@ -125,6 +125,12 @@ describe("paypalCheckPayment", () => {
 
     expect(await paypalCheckPayment(PAYPAL_ID)).toEqual({ ok: true });
     expect(await paidAtOf(order.id)).not.toBeNull();
+    const paid = await prisma.order.findUniqueOrThrow({
+      where: { id: order.id },
+      include: { events: true },
+    });
+    expect(paid.status).toBe("paid");
+    expect(paid.events.map((e) => e.status)).toEqual(["paid"]);
   });
 
   it.each([

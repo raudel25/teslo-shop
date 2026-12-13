@@ -44,8 +44,25 @@ export interface CartProduct {
   inStock: number;
 }
 
+export type OrderStatus =
+  | "pending"
+  | "paid"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "refunded";
+
+export interface OrderEvent {
+  status: OrderStatus;
+  note: string | null;
+  createdAt: Date;
+}
+
 export interface Order {
   id: string;
+  status: OrderStatus;
+  // Status changes, oldest first.
+  events: OrderEvent[];
   paidAt: Date | null;
 
   createdAt: Date;

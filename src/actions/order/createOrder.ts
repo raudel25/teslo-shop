@@ -92,6 +92,7 @@ export async function createOrder(
           userId: userId,
           tax: tax,
           deliveryAddress: { ...addressParsed.data },
+          events: { create: { status: "pending" } },
         },
       });
 
@@ -118,6 +119,7 @@ export async function createOrder(
         tax: order.tax.toNumber(),
         deliveryAddress: order.deliveryAddress as any,
         orderProducts: [],
+        events: [],
       },
     };
   } catch (error) {

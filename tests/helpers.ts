@@ -1,5 +1,5 @@
 import type { Mock } from "vitest";
-import type { Role, Size } from "@prisma/client";
+import type { OrderStatus, Role, Size } from "@prisma/client";
 import { auth } from "@/auth.config";
 import prisma from "@/lib/prisma";
 
@@ -101,13 +101,15 @@ interface OrderLine {
 export async function insertOrder(
   userId: string,
   lines: OrderLine[],
-  data: { transactionId?: string; paidAt?: Date } = {}
+  data: { transactionId?: string; paidAt?: Date; status?: OrderStatus } = {}
 ) {
   return prisma.order.create({
     data: {
       userId,
       tax: 15,
       deliveryAddress: deliveryAddress,
+      // An order with paidAt is paid unless a status is given.
+      status: data.status ?? (data.paidAt ? "paid" : "pending"),
       ...data,
       orderProducts: {
         create: lines.map((l) => ({
