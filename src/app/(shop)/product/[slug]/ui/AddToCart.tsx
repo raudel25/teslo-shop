@@ -45,7 +45,7 @@ export const AddToCart = ({ product }: Props) => {
       />
 
       <button className="btn-primary my-5" onClick={addProductFunc}>
-        Add to car
+        Add to cart
       </button>
     </>
   );
