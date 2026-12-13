@@ -2,12 +2,16 @@
 
 import { ApiResponse } from "@/interfaces";
 import { PayPalOrderStatusResponse } from "@/interfaces/paypal-interface";
+import { getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 export async function paypalCheckPayment(
   paypalTransactionId: string
 ): Promise<ApiResponse<{}>> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "Unauthorized" };
+
   const authToken = await getPayPalBearerToken();
 
   if (!authToken) {
@@ -36,12 +40,14 @@ export async function paypalCheckPayment(
     };
   }
 
-  await prisma.order.update({
-    where: { id: orderId },
+  const { count } = await prisma.order.updateMany({
+    where: { id: orderId, userId: user.id },
     data: {
       paidAt: new Date(),
     },
   });
+
+  if (count === 0) return { ok: false, message: "Not found order" };
 
   revalidatePath(`/orders/${orderId}`);
 

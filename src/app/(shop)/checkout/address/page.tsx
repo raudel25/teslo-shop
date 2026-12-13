@@ -15,7 +15,7 @@ export default async function AddressPage() {
     redirect("/auth/login");
   }
 
-  const userAddress = (await getAddress(session.user.id)).value;
+  const userAddress = (await getAddress()).value;
 
   return (
     <div className="flex flex-col sm:justify-center sm:items-center mb-72 px-10 sm:px-0">

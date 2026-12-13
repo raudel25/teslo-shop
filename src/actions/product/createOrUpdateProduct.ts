@@ -1,6 +1,7 @@
 "use server";
 
 import { ApiResponse, Product, Size } from "@/interfaces";
+import { getAdminUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { v2 as cloudinary } from "cloudinary";
@@ -31,6 +32,8 @@ const productSchema = z.object({
 export async function createOrUpdateProduct(
   formData: FormData
 ): Promise<ApiResponse<Product>> {
+  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+
   const data = Object.fromEntries(formData);
 
   const productParsed = productSchema.safeParse(data);
@@ -99,6 +102,8 @@ export async function createOrUpdateProduct(
 }
 
 export async function deleteProductImage(id: string): Promise<ApiResponse<{}>> {
+  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+
   const image = await prisma.image.delete({
     where: { id },
     include: { products: { select: { slug: true } } },

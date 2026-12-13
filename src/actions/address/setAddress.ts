@@ -1,13 +1,16 @@
 "use server";
 
 import type { Address, ApiResponse } from "@/interfaces";
+import { getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 
 export async function setAddress(
-  address: Address,
-  userId: string
+  address: Address
 ): Promise<ApiResponse<Address>> {
-  const newAddress = await createOrReplaceAddress(address, userId);
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "Unauthorized" };
+
+  const newAddress = await createOrReplaceAddress(address, user.id);
 
   return {
     ok: true,

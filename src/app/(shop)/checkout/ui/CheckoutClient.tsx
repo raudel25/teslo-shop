@@ -4,7 +4,6 @@ import { createOrder } from "@/actions/order/createOrder";
 import { DeliveryAddressSummary, OrderSummary, Spinner } from "@/components";
 import { Country } from "@/interfaces";
 import { addressStore, cartStore } from "@/store";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -20,13 +19,10 @@ export const CheckoutClient = ({ countries }: Props) => {
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState<boolean>(false);
 
-  const session = useSession();
-
   const submitOrder = async () => {
     setError("");
     setLoading(true);
     const response = await createOrder(
-      session.data?.user.id!,
       address,
       products.map((p) => ({
         ...p,

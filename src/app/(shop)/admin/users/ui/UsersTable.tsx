@@ -3,7 +3,6 @@
 import { changeUserRole } from "@/actions/users/updateUser";
 import { Modal, Spinner } from "@/components";
 import type { User } from "@/interfaces";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
 
 interface Props {
@@ -13,11 +12,10 @@ interface Props {
 export const UsersTable = ({ users }: Props) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<{ ok: boolean; message: string }>();
-  const { data } = useSession();
 
   const handleChange = async (user: User, value: string) => {
     setLoading(true);
-    const response = await changeUserRole(data!.user.id, user.id, value);
+    const response = await changeUserRole(user.id, value);
     setLoading(false);
 
     if (!response.ok) setMessage({ ok: false, message: response.message! });

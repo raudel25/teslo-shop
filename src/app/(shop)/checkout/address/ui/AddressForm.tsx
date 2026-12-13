@@ -42,7 +42,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
     },
   });
 
-  const { data: session } = useSession({
+  useSession({
     required: true,
   });
 
@@ -61,9 +61,9 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
     const { rememberAddress, ...restAddress } = data;
 
     if (rememberAddress) {
-      await setAddressAction(restAddress, session!.user.id);
+      await setAddressAction(restAddress);
     } else {
-      await deleteAddress(session!.user.id);
+      await deleteAddress();
     }
 
     router.push("/checkout");

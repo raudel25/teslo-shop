@@ -7,9 +7,13 @@ import {
   PaginatedRequest,
   PaginatedResponse,
 } from "@/interfaces";
+import { getAdminUser, getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 
 export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "Unauthorized" };
+
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: {
@@ -24,6 +28,10 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
   });
 
   if (!order) return { ok: false, message: "Not found order" };
+
+  // Same response as a missing order so order ids can't be probed.
+  if (order.userId !== user.id && !(await getAdminUser()))
+    return { ok: false, message: "Not found order" };
 
   return {
     ok: true,
@@ -46,10 +54,14 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
   };
 }
 
-export async function getOrdersByUser(
-  { take = 12, page = 1 }: PaginatedRequest,
-  userId: string
-): Promise<ApiResponse<PaginatedResponse<Order>>> {
+export async function getOrdersByUser({
+  take = 12,
+  page = 1,
+}: PaginatedRequest): Promise<ApiResponse<PaginatedResponse<Order>>> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "Unauthorized" };
+  const userId = user.id;
+
   const orders = await prisma.order.findMany({
     take: take,
     skip: (page - 1) * take,
@@ -100,6 +112,8 @@ export async function getOrders({
   take = 12,
   page = 1,
 }: PaginatedRequest): Promise<ApiResponse<PaginatedResponse<Order>>> {
+  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+
   const orders = await prisma.order.findMany({
     take: take,
     skip: (page - 1) * take,

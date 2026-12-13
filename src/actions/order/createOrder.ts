@@ -1,6 +1,7 @@
 "use server";
 
 import { Address, ApiResponse, Order, Size } from "@/interfaces";
+import { getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 
 interface ProductOrderAction {
@@ -10,10 +11,13 @@ interface ProductOrderAction {
 }
 
 export async function createOrder(
-  userId: string,
   deliveryAddress: Address,
   orderProducts: ProductOrderAction[]
 ): Promise<ApiResponse<Order>> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: "Unauthorized" };
+  const userId = user.id;
+
   const tax = 15;
 
   try {

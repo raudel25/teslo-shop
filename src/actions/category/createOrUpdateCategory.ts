@@ -1,6 +1,7 @@
 "use server";
 
 import { ApiResponse } from "@/interfaces";
+import { getAdminUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 import { Category } from "@prisma/client";
 import { revalidatePath } from "next/cache";
@@ -23,8 +24,9 @@ const categorySchema = z.object({
 export async function createOrUpdateCategory(
   formData: FormData
 ): Promise<ApiResponse<Category>> {
+  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+
   const data = Object.fromEntries(formData);
-  console.log(data);
 
   const categoryParsed = categorySchema.safeParse(data);
 
