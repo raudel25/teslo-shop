@@ -33,7 +33,7 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
   );
 
   return (
-    <div className="flex justify-center items-center mb-72 px-10 sm:px-0">
+    <div className="flex justify-center items-center mb-72">
       <div className="flex flex-col w-[1000px]">
         <Title title={`Order #${id.split("-").at(-1)}`} />
 

@@ -80,7 +80,7 @@ export const CategoryForm = ({ category }: Props) => {
       )}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid px-5 mb-16 grid-cols-1 sm:px-0 sm:grid-cols-2 gap-3"
+        className="grid mb-16 grid-cols-1 sm:grid-cols-2 gap-3"
       >
         {/* Textos */}
         <div className="w-full">

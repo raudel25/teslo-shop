@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: Props) {
           title={product.title}
         />
       </div>
-      <div className="col-span-1 px-5">
+      <div className="col-span-1 md:px-5">
         <h1 className={`${titleFont.className} antialiased font-bold text-xl`}>
           Stock: {product.inStock}
         </h1>
