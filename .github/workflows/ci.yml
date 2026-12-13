@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: teslo_shop
+          POSTGRES_PASSWORD: teslo_shop
+          POSTGRES_DB: teslo_shop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U teslo_shop"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://teslo_shop:teslo_shop@localhost:5432/teslo_shop?schema=public
+      TEST_DATABASE_URL: postgresql://teslo_shop:teslo_shop@localhost:5432/teslo_shop_test?schema=public
+      AUTH_SECRET: ci-only-secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn prisma generate
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn test
+      - run: yarn build
