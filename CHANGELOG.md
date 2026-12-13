@@ -18,6 +18,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Existing unpaid orders older than that are cancelled the same way. A daily
   cron (`/api/cron/expire-orders`, protected by `CRON_SECRET`) also expires
   them when nobody is buying.
+- Search filters: category, size with stock, price range and "in stock
+  only", and sorting by price, with the number of results. The filters are
+  part of the URL.
 - Refunds: the admin refunds paid orders that weren't shipped, which returns
   the payment through PayPal and the units to stock.
 - PayPal webhook (`/api/webhooks/paypal`, set `PAYPAL_WEBHOOK_ID`): orders
@@ -42,8 +45,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prices and tax rates are stored as exact decimals, and totals are computed
   in cents, so the total shown is always the amount charged. Each order keeps
   the tax rate it was created with.
-- Search matches the term anywhere in the title or slug: "jacket" finds
-  "Men's Quilted Shirt Jacket".
+- Search matches the term anywhere in the title or slug, and tolerates typos
+  in any word of the title: "jaket" finds "Men's Quilted Shirt Jacket".
 - Unexpected errors show a generic message instead of the internal error.
 - Product images can be JPEG, PNG, WebP or AVIF, up to 5 MB and 10 per upload.
 - Products can have zero stock.

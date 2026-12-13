@@ -7,6 +7,12 @@ import {
   Product,
 } from "@/interfaces";
 import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import {
+  searchFiltersSchema,
+  TYPO_THRESHOLD,
+  type SearchFilters,
+} from "@/lib/search";
 import { productInclude, toProduct } from "@/lib/product-mapper";
 
 interface FilterProps {
@@ -55,35 +61,54 @@ export async function getProductBySlug(
   };
 }
 
+// Search with filters, from the parameters of the search page URL.
 export async function searchProducts(
-  query: string,
-  { page = 1, take = 12 }: PaginatedRequest
-): Promise<ApiResponse<PaginatedResponse<Product>>> {
-  // Matches the query anywhere in the title or slug, or a close typo of the
-  // whole title. LIKE wildcards typed by the user are matched literally.
+  params: Record<string, string | string[] | undefined>,
+  take = 12
+): Promise<ApiResponse<PaginatedResponse<Product> & { filters: SearchFilters }>> {
+  const filters = searchFiltersSchema.parse(params);
+  const { query, category, size, minPrice, maxPrice, inStock, sort, page } =
+    filters;
+
+  // LIKE wildcards typed by the user are matched literally.
   const contains = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+  const conditions = [
+    query &&
+      Prisma.sql`(p.title ILIKE ${contains} OR p.slug ILIKE ${contains}
+        OR word_similarity(${query}, p.title) >= ${TYPO_THRESHOLD})`,
+    category && Prisma.sql`c.slug = ${category}`,
+    minPrice !== undefined && Prisma.sql`p.price >= ${minPrice}`,
+    maxPrice !== undefined && Prisma.sql`p.price <= ${maxPrice}`,
+    size &&
+      Prisma.sql`EXISTS (SELECT 1 FROM "ProductVariant" v WHERE v."productId" = p.id
+        AND v.size = ${size}::"Size" AND v.stock > 0)`,
+    inStock &&
+      Prisma.sql`EXISTS (SELECT 1 FROM "ProductVariant" v WHERE v."productId" = p.id
+        AND v.stock > 0)`,
+  ].filter((c): c is Prisma.Sql => Boolean(c));
 
-  const products = await prisma.$queryRaw<{ id: string }[]>`
-    SELECT id
-    FROM "Product"
-    WHERE levenshtein(title, ${query}) < 5 OR levenshtein(slug, ${query}) < 5
-          OR title ILIKE ${contains} OR slug ILIKE ${contains}
-    ORDER BY LEAST(levenshtein(title, ${query}), levenshtein(slug, ${query}))
-    LIMIT ${take} OFFSET ${(page - 1) * take};
-  `;
+  const where = conditions.length
+    ? Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`
+    : Prisma.empty;
 
-  const count = await prisma.$queryRaw<{ count: BigInt }[]>`
-    SELECT COUNT(*) AS count
-    FROM "Product"
-    WHERE levenshtein(title, ${query}) < 5 OR levenshtein(slug, ${query}) < 5
-          OR title ILIKE ${contains} OR slug ILIKE ${contains}
-  `;
+  const orderBy = {
+    relevance: query
+      ? Prisma.sql`ORDER BY similarity(p.title, ${query}) DESC, p.title`
+      : Prisma.sql`ORDER BY p.title`,
+    "price-asc": Prisma.sql`ORDER BY p.price ASC, p.title`,
+    "price-desc": Prisma.sql`ORDER BY p.price DESC, p.title`,
+  }[sort];
 
-  const totalProducts = Number(count[0].count);
-  const totalPages = Math.ceil(totalProducts / take);
+  const from = Prisma.sql`FROM "Product" p JOIN "Category" c ON c.id = p."categoryId"`;
+
+  const [products, [{ count }]] = await Promise.all([
+    prisma.$queryRaw<{ id: string }[]>`
+      SELECT p.id ${from} ${where} ${orderBy}
+      LIMIT ${take} OFFSET ${(page - 1) * take}`,
+    prisma.$queryRaw<{ count: bigint }[]>`SELECT COUNT(*) AS count ${from} ${where}`,
+  ]);
 
   const productIds = products.map((product) => product.id);
-
   const productsWithRelations = await prisma.product.findMany({
     where: { id: { in: productIds } },
     include: productInclude,
@@ -93,8 +118,10 @@ export async function searchProducts(
     ok: true,
     value: {
       current: page,
-      total: totalPages,
-      // findMany doesn't keep the relevance order of the search query.
+      total: Math.ceil(Number(count) / take),
+      count: Number(count),
+      filters,
+      // findMany doesn't keep the order of the search query.
       data: productIds
         .map((id) => productsWithRelations.find((p) => p.id === id)!)
         .map(toProduct),

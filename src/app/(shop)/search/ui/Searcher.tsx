@@ -12,8 +12,11 @@ export const Searcher = () => {
   const pathname = usePathname();
 
   const handleSearch = () => {
+    // Keeps the filters, starts again from the first page.
     const params = new URLSearchParams(searchParams);
-    if (search.length !== 0) params.set("query", search);
+    if (search.trim().length !== 0) params.set("query", search.trim());
+    else params.delete("query");
+    params.delete("page");
     router.push(`${pathname}?${params.toString()}`);
   };
 

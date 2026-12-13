@@ -17,7 +17,7 @@ A full-stack clothing store built with the Next.js App Router: catalog with sear
 **Store**
 - Catalog by category with pagination and server-side rendering
 - Stock per size: sold out sizes are disabled and low stock is flagged
-- Search by any word in the title, plus typo-tolerant matching of short titles (Postgres `fuzzystrmatch`)
+- Search that tolerates typos in any word of the title (Postgres `pg_trgm`), with filters by category, size in stock, price range and availability, and sorting by price
 - Cart persisted in the browser, saved delivery addresses
 - Checkout with PayPal, with the items reserved for 15 minutes while the customer pays
 - Order history with the status and timeline of every order
@@ -111,6 +111,9 @@ Introducing variants needed a data migration: the old per-product stock was spli
 ### Money is exact
 Prices and tax rates are stored as `DECIMAL`, and totals are computed in integer cents by a single function ([`src/utils/orderTotal.ts`](src/utils/orderTotal.ts)) used both for what the customer sees and for what PayPal charges. Each order stores the tax rate it was created with.
 
+### Search filters live in the URL
+The filters are a plain GET form, so they work without JavaScript and a filtered search can be shared. The URL parameters are parsed with Zod, and a value that doesn't parse is ignored instead of failing the page. The query is built from parameterized `Prisma.sql` fragments, the sort from a closed list, and a GIN trigram index serves both the typo-tolerant matching (`word_similarity`) and the `ILIKE '%term%'` matches.
+
 ### Errors don't leak internals
 Only errors meant for the user (`UserFacingError`) reach the client. Anything else, such as a Prisma error, is logged and replaced by a generic message.
 
@@ -127,7 +130,8 @@ They cover:
 - **Order lifecycle:** allowed and forbidden transitions, cancellations and refunds that restock exactly once, reservations that expire (also while a capture is in progress)
 - **Webhook:** signature verification, retries handled once, late payments refunded, refunds made in PayPal
 - **Orders:** database prices, validation, rollback, independent stock per size, 10 concurrent orders for the last 3 units of a size
-- **Catalog:** variants validation and updates, image validation and Cloudinary cleanup, slug normalization, search relevance
+- **Catalog:** variants validation and updates, image validation and Cloudinary cleanup, slug normalization
+- **Search:** relevance, typos, every filter and their combination, invalid URL parameters, SQL in the query
 
 ```bash
 yarn test
@@ -181,7 +185,6 @@ Open http://localhost:3000 and log in with one of the seeded users:
 
 - End-to-end tests of the checkout with Playwright
 - Rate limiting on login and registration, and email verification
-- Full-text search with `pg_trgm` for better typo tolerance on long titles
 - Upgrade to Next.js 15 and a stable Auth.js release
 
 ## Origin

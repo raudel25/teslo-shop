@@ -31,7 +31,9 @@ src/
   components/     shared UI
   conf/           constants shared by server and client (TAX_PERCENT, SIZES, fonts)
   interfaces/     types used by the UI and the actions
-  lib/            prisma client, auth-guard, errors, product-mapper
+  lib/            server modules: prisma client, auth-guard, errors, product-mapper,
+                  order-status, reservations, payments, paypal (HTTP client),
+                  paypal-webhooks, search (URL filters schema)
   store/          Zustand stores persisted in the browser (cart, address)
   utils/          pure helpers (orderTotal, slug, formatting)
   seed/           sample data and the seed script

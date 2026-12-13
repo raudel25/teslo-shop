@@ -1,25 +1,27 @@
 export const revalidate = 60;
 
-import { getCategoryBySlug } from "@/actions/category/getCategory";
+import { getCategories } from "@/actions/category/getCategory";
 import { searchProducts } from "@/actions/product/getProduct";
 import { Pagination, ProductGrid, Spinner, Title } from "@/components";
-import { isNumber } from "@/utils";
 import { redirect } from "next/navigation";
 import { Searcher } from "./ui/Searcher";
+import { SearchFilters } from "./ui/SearchFilters";
 import { Suspense } from "react";
 
 interface Props {
-  searchParams: { query?: string; page?: string };
+  searchParams: Record<string, string | string[] | undefined>;
 }
 
 export default async function SearchPage({ searchParams }: Props) {
-  const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
-  const query = searchParams.query ?? "";
-
-  const response = await searchProducts(query, { page: page });
+  const [response, categories] = await Promise.all([
+    searchProducts(searchParams),
+    getCategories(),
+  ]);
   if (!response.ok) {
     redirect("/");
   }
+
+  const { data, total, count, filters } = response.value!;
 
   return (
     <div>
@@ -29,8 +31,12 @@ export default async function SearchPage({ searchParams }: Props) {
           <Searcher />
         </Suspense>
       </div>
-      <ProductGrid products={response.value!.data} />
-      <Pagination totalPages={response.value!.total} />
+      <SearchFilters filters={filters} categories={categories.value ?? []} />
+      <p className="mb-5 text-sm text-gray-600">
+        {count === 1 ? "1 product" : `${count} products`}
+      </p>
+      <ProductGrid products={data} />
+      <Pagination totalPages={total} />
     </div>
   );
 }
