@@ -2,6 +2,7 @@
 
 import { ApiResponse, Product, Size } from "@/interfaces";
 import { getAdminUser } from "@/lib/auth-guard";
+import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { v2 as cloudinary } from "cloudinary";
@@ -59,7 +60,7 @@ export async function createOrUpdateProduct(
           where: { slug: product.slug, NOT: id ? { id: id } : undefined },
         })
       )
-        throw new Error("There is a product with the same slug");
+        throw new UserFacingError("There is a product with the same slug");
 
       if (id) {
         p = await tx.product.update({
@@ -96,8 +97,8 @@ export async function createOrUpdateProduct(
     revalidatePath(`/products/${product.slug}`);
 
     return { ok: true, value: { ...p, category: p.category.label } };
-  } catch (error: any) {
-    return { ok: false, message: error?.message };
+  } catch (error) {
+    return { ok: false, message: toErrorMessage(error) };
   }
 }
 

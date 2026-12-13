@@ -2,6 +2,7 @@
 
 import { Address, ApiResponse, Order, Size } from "@/interfaces";
 import { getSessionUser } from "@/lib/auth-guard";
+import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 
@@ -68,12 +69,12 @@ export async function createOrder(
       });
 
       if (products.length !== quantityByProduct.size)
-        throw new Error("Not found product");
+        throw new UserFacingError("Not found product");
 
       for (const line of lines) {
         const product = products.find((p) => p.id === line.productId)!;
         if (!product.sizes.includes(line.size))
-          throw new Error(`Size ${line.size} not available for ${product.title}`);
+          throw new UserFacingError(`Size ${line.size} not available for ${product.title}`);
       }
 
       // Conditional decrement: the row is only updated if there is enough
@@ -86,7 +87,7 @@ export async function createOrder(
 
         if (count === 0) {
           const product = products.find((p) => p.id === productId)!;
-          throw new Error(`Not enough stock for ${product.title}`);
+          throw new UserFacingError(`Not enough stock for ${product.title}`);
         }
       }
 
@@ -122,7 +123,7 @@ export async function createOrder(
         orderProducts: [],
       },
     };
-  } catch (error: any) {
-    return { ok: false, message: error?.message };
+  } catch (error) {
+    return { ok: false, message: toErrorMessage(error) };
   }
 }

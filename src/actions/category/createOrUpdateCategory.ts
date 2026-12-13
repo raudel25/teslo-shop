@@ -2,6 +2,7 @@
 
 import { ApiResponse } from "@/interfaces";
 import { getAdminUser } from "@/lib/auth-guard";
+import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
 import { Category } from "@prisma/client";
 import { revalidatePath } from "next/cache";
@@ -36,7 +37,6 @@ export async function createOrUpdateCategory(
 
   const { id, ...category } = categoryParsed.data;
 
-  console.log(category);
 
   try {
     const c = await prisma.$transaction(async (tx) => {
@@ -46,7 +46,7 @@ export async function createOrUpdateCategory(
           where: { slug: category.slug, NOT: id ? { id: id } : undefined },
         })
       )
-        throw new Error("There is a category with the same slug");
+        throw new UserFacingError("There is a category with the same slug");
 
       if (id)
         c = await tx.category.update({
@@ -65,7 +65,7 @@ export async function createOrUpdateCategory(
       return c;
     });
     return { ok: true, value: c };
-  } catch (error: any) {
-    return { ok: false, message: error?.message };
+  } catch (error) {
+    return { ok: false, message: toErrorMessage(error) };
   }
 }
