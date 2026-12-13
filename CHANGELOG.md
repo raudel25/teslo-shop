@@ -18,6 +18,12 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Existing unpaid orders older than that are cancelled the same way. A daily
   cron (`/api/cron/expire-orders`, protected by `CRON_SECRET`) also expires
   them when nobody is buying.
+- Refunds: the admin refunds paid orders that weren't shipped, which returns
+  the payment through PayPal and the units to stock.
+- PayPal webhook (`/api/webhooks/paypal`, set `PAYPAL_WEBHOOK_ID`): orders
+  are marked as paid even if the confirmation never reached the store, a
+  payment that arrives after its order was cancelled is refunded, and
+  refunds made in the PayPal dashboard are recorded and restocked.
 - Stock per size: each size of a product has its own stock. Sold out sizes
   are disabled on the product page, the remaining units of the selected size
   are shown ("Only 1 left" from 3 or less), products with no stock in any

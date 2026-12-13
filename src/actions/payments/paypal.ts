@@ -2,12 +2,13 @@
 
 import { CAPTURE_GRACE_MINUTES } from "@/conf/order";
 import { ApiResponse } from "@/interfaces";
-import { getSessionUser } from "@/lib/auth-guard";
+import { getAdminUser, getSessionUser } from "@/lib/auth-guard";
 import {
   captureMatchesOrder,
   getTotalCents,
   markAsPaid,
   orderLinesInclude,
+  refundOrder,
 } from "@/lib/payments";
 import { captureCheckoutOrder, createCheckoutOrder } from "@/lib/paypal";
 import prisma from "@/lib/prisma";
@@ -102,5 +103,24 @@ export async function capturePayPalOrder(
   await markAsPaid(order.id, capture.id);
   revalidatePath(`/orders/${order.id}`);
 
+  return { ok: true };
+}
+
+// Returns the money of a paid order (before it is shipped) and its units to
+// stock.
+export async function refundPayPalOrder(
+  orderId: string
+): Promise<ApiResponse<{}>> {
+  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+
+  const result = await refundOrder(orderId, "Refunded by the store");
+  if (result === "not-refundable")
+    return { ok: false, message: "Only paid orders that weren't shipped can be refunded" };
+  if (result === "failed")
+    return { ok: false, message: "PayPal couldn't refund the payment, try again later" };
+
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin/orders");
   return { ok: true };
 }

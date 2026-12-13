@@ -105,3 +105,39 @@ export const captureCheckoutOrder = async (
     amount: capture.amount,
   };
 };
+
+// Refunds a capture in full. PayPal may leave the refund PENDING for a
+// while; it is still accepted and will complete on its own.
+export const refundCapture = async (captureId: string) => {
+  const refund = await request<{ status?: string }>(
+    apiUrl(`/v2/payments/captures/${encodeURIComponent(captureId)}/refund`),
+    "POST",
+    {}
+  );
+  return refund?.status === "COMPLETED" || refund?.status === "PENDING";
+};
+
+// Asks PayPal whether a webhook request was signed by PayPal for our
+// webhook (PAYPAL_WEBHOOK_ID). Without the id, nothing is accepted.
+export const verifyWebhookSignature = async (
+  headers: Headers,
+  event: unknown
+) => {
+  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+  if (!webhookId) return false;
+
+  const result = await request<{ verification_status?: string }>(
+    apiUrl("/v1/notifications/verify-webhook-signature"),
+    "POST",
+    {
+      auth_algo: headers.get("paypal-auth-algo"),
+      cert_url: headers.get("paypal-cert-url"),
+      transmission_id: headers.get("paypal-transmission-id"),
+      transmission_sig: headers.get("paypal-transmission-sig"),
+      transmission_time: headers.get("paypal-transmission-time"),
+      webhook_id: webhookId,
+      webhook_event: event,
+    }
+  );
+  return result?.verification_status === "SUCCESS";
+};

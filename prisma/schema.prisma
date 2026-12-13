@@ -177,3 +177,11 @@ model OrderProduct {
   order   Order  @relation(fields: [orderId], references: [id])
   orderId String
 }
+
+// PayPal webhook events already handled. PayPal retries an event until it
+// gets a 2xx, so retries of a handled event are ignored.
+model WebhookEvent {
+  id         String   @id
+  type       String
+  receivedAt DateTime @default(now())
+}

@@ -4,6 +4,7 @@ import {
   cancelOrder,
   updateOrderStatus,
 } from "@/actions/order/updateOrderStatus";
+import { refundPayPalOrder } from "@/actions/payments/paypal";
 import { Modal, Spinner } from "@/components";
 import { ApiResponse, OrderStatus } from "@/interfaces";
 import { useRouter } from "next/navigation";
@@ -19,6 +20,8 @@ interface Action {
   label: string;
   run: () => Promise<ApiResponse<{}>>;
   danger?: boolean;
+  // Asked before running actions that can't be undone.
+  confirm?: string;
 }
 
 export const OrderActions = ({ orderId, status, isAdmin }: Props) => {
@@ -29,7 +32,15 @@ export const OrderActions = ({ orderId, status, isAdmin }: Props) => {
   const actions: Action[] = isAdmin
     ? [
         ...(status === "paid"
-          ? [{ label: "Mark as shipped", run: () => updateOrderStatus(orderId, "shipped") }]
+          ? [
+              { label: "Mark as shipped", run: () => updateOrderStatus(orderId, "shipped") },
+              {
+                label: "Refund",
+                run: () => refundPayPalOrder(orderId),
+                danger: true,
+                confirm: "Return the full payment to the customer and the units to stock?",
+              },
+            ]
           : []),
         ...(status === "shipped"
           ? [{ label: "Mark as delivered", run: () => updateOrderStatus(orderId, "delivered") }]
@@ -45,6 +56,8 @@ export const OrderActions = ({ orderId, status, isAdmin }: Props) => {
   if (actions.length === 0) return null;
 
   const onClick = async (action: Action) => {
+    if (action.confirm && !window.confirm(action.confirm)) return;
+
     setLoading(true);
     const { ok, message } = await action.run();
     setLoading(false);

@@ -89,6 +89,11 @@ arguments, whatever page renders it.
   server (`capturePayPalOrder`), which first extends the reservation with a
   conditional update so it can't expire mid-capture, and doesn't charge if it
   already expired.
+- The PayPal webhook (`src/app/api/webhooks/paypal/route.ts`) verifies the
+  signature with PayPal, records handled event ids in `WebhookEvent` (and
+  forgets an event whose handling throws, so PayPal's retry handles it), and
+  dispatches to `src/lib/paypal-webhooks.ts`. Handlers must be idempotent.
+  Refunds call PayPal first and only then change the order (`refundOrder`).
 - Cloudinary uploads happen before the transaction (it can't include network
   calls): if saving fails, the uploaded images are deleted.
 
