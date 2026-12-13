@@ -7,6 +7,7 @@ import {
   Product,
 } from "@/interfaces";
 import prisma from "@/lib/prisma";
+import { toProduct } from "@/lib/product-mapper";
 
 interface FilterProps {
   category?: string;
@@ -36,11 +37,7 @@ export async function getPaginatedProducts(
     value: {
       current: page,
       total: totalPages,
-      data: products.map((p) => ({
-        ...p,
-        category: p.category.label,
-        images: p.images,
-      })),
+      data: products.map(toProduct),
     },
   };
 }
@@ -60,11 +57,7 @@ export async function getProductBySlug(
 
   return {
     ok: true,
-    value: {
-      ...product,
-      category: product.category.label,
-      images: product.images,
-    },
+    value: toProduct(product),
   };
 }
 
@@ -109,11 +102,7 @@ export async function searchProducts(
       // findMany doesn't keep the relevance order of the search query.
       data: productIds
         .map((id) => productsWithRelations.find((p) => p.id === id)!)
-        .map((p) => ({
-          ...p,
-          category: p.category.label,
-          images: p.images,
-        })),
+        .map(toProduct),
     },
   };
 }

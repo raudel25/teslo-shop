@@ -39,12 +39,12 @@ model Category {
 }
 
 model Product {
-  id          String @id @default(uuid())
+  id          String  @id @default(uuid())
   title       String
   description String
   inStock     Int
-  price       Float  @default(0)
-  slug        String @unique
+  price       Decimal @default(0) @db.Decimal(10, 2)
+  slug        String  @unique
   sizes       Size[]
 
   category   Category @relation(fields: [categoryId], references: [id])
@@ -99,7 +99,8 @@ model Address {
 
 model Order {
   id     String    @id @default(uuid())
-  tax    Float
+  // Percentage, e.g. 15 for 15%
+  tax    Decimal   @db.Decimal(5, 2)
   paidAt DateTime?
 
   createdAt DateTime @default(now())
@@ -116,9 +117,9 @@ model Order {
 }
 
 model OrderProduct {
-  id       String @id @default(uuid())
+  id       String  @id @default(uuid())
   quantity Int
-  price    Float
+  price    Decimal @db.Decimal(10, 2)
   size     Size
 
   product   Product @relation(fields: [productId], references: [id])

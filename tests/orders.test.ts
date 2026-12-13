@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import prisma from "@/lib/prisma";
 import { createOrder } from "@/actions/order/createOrder";
+import { getOrder } from "@/actions/order/getOrder";
+import { TAX_PERCENT } from "@/conf/order";
 import type { Address, Size } from "@/interfaces";
 import { createProduct, createUser, deliveryAddress, loginAs } from "./helpers";
 
@@ -35,9 +37,23 @@ describe("createOrder", () => {
     const [orderLine] = await prisma.orderProduct.findMany({
       where: { orderId: res.value!.id },
     });
-    expect(orderLine.price).toBe(25);
+    expect(orderLine.price.toString()).toBe("25");
     expect(orderLine.quantity).toBe(2);
     expect(await stockOf(product.id)).toBe(3);
+  });
+
+  it("stores cent prices exactly and returns plain numbers", async () => {
+    const user = await createUser();
+    const product = await createProduct({ price: 19.99 });
+    loginAs(user);
+
+    const res = await createOrder(deliveryAddress, [line(product.id, 3)]);
+    expect(res.value?.tax).toBe(TAX_PERCENT);
+
+    // Decimal objects can't be passed to client components.
+    const order = (await getOrder(res.value!.id)).value!;
+    expect(typeof order.tax).toBe("number");
+    expect(order.orderProducts[0].price).toBe(19.99);
   });
 
   it("does not store extra fields in the delivery address", async () => {

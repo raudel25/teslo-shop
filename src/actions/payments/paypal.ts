@@ -4,10 +4,22 @@ import { ApiResponse } from "@/interfaces";
 import { PayPalOrderStatusResponse } from "@/interfaces/paypal-interface";
 import { getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { centsToAmount, getOrderTotalCents } from "@/utils";
 import { revalidatePath } from "next/cache";
 
 const CURRENCY = "USD";
+
+interface OrderWithLines {
+  tax: Prisma.Decimal;
+  orderProducts: { price: Prisma.Decimal; quantity: number }[];
+}
+
+const getTotalCents = (order: OrderWithLines) =>
+  getOrderTotalCents(
+    order.orderProducts.map((p) => ({ ...p, price: p.price.toNumber() })),
+    order.tax.toNumber()
+  );
 
 // The PayPal order is created on the server so the client can't choose the
 // amount: it's always computed from the prices stored in the order.
@@ -29,7 +41,7 @@ export async function createPayPalOrder(
   if (!authToken)
     return { ok: false, message: "Cant not get authentication token" };
 
-  const totalCents = getOrderTotalCents(order.orderProducts, order.tax);
+  const totalCents = getTotalCents(order);
 
   const paypalOrderId = await createPayPalCheckoutOrder(
     order.id,
@@ -93,7 +105,7 @@ export async function paypalCheckPayment(
     };
   }
 
-  const expectedCents = getOrderTotalCents(order.orderProducts, order.tax);
+  const expectedCents = getTotalCents(order);
   const paidCents = Math.round(Number(capture.amount.value) * 100);
 
   if (

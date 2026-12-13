@@ -9,12 +9,13 @@ import {
 } from "@/interfaces";
 import { getAdminUser, getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 
 interface OrderProductWithProduct {
   productId: string;
   quantity: number;
   size: CartProduct["size"];
-  price: number;
+  price: Prisma.Decimal;
   product: { slug: string; title: string; images: { url: string }[] };
 }
 
@@ -24,7 +25,7 @@ const toCartProduct = (p: OrderProductWithProduct): CartProduct => ({
   slug: p.product.slug,
   quantity: p.quantity,
   size: p.size,
-  price: p.price,
+  price: p.price.toNumber(),
   title: p.product.title,
   image: p.product.images[0]?.url,
   inStock: 0,
@@ -57,6 +58,7 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
     ok: true,
     value: {
       ...order,
+      tax: order.tax.toNumber(),
       deliveryAddress: order.deliveryAddress as any,
       orderProducts: order.orderProducts.map(toCartProduct),
     },
@@ -99,6 +101,7 @@ export async function getOrdersByUser({
       current: page,
       data: orders.map((order) => ({
         ...order,
+        tax: order.tax.toNumber(),
         deliveryAddress: order.deliveryAddress as any,
         orderProducts: order.orderProducts.map(toCartProduct),
       })),
@@ -137,6 +140,7 @@ export async function getOrders({
       current: page,
       data: orders.map((order) => ({
         ...order,
+        tax: order.tax.toNumber(),
         deliveryAddress: order.deliveryAddress as any,
         orderProducts: order.orderProducts.map(toCartProduct),
       })),

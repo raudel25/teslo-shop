@@ -47,6 +47,9 @@ export interface Order {
 
   userId: string;
 
+  // Percentage, e.g. 15 for 15%
+  tax: number;
+
   orderProducts: CartProduct[];
 
   deliveryAddress: Address;

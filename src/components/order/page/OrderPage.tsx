@@ -53,7 +53,7 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
 
             <div className="h-0.5 w-full rounded bg-gray-200 mb-10"></div>
 
-            <OrderSummary products={order.orderProducts} />
+            <OrderSummary products={order.orderProducts} taxPercent={order.tax} />
 
             <div className="mt-5">
               {order.paidAt != null || isAdmin ? (

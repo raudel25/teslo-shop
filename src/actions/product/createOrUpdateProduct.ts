@@ -4,6 +4,7 @@ import { ApiResponse, Product } from "@/interfaces";
 import { getAdminUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
+import { toProduct } from "@/lib/product-mapper";
 import { z } from "zod";
 import { v2 as cloudinary } from "cloudinary";
 import { revalidatePath } from "next/cache";
@@ -105,7 +106,7 @@ export async function createOrUpdateProduct(
   revalidatePath(`/admin/product/${product.slug}`);
   revalidatePath(`/product/${product.slug}`);
 
-  return { ok: true, value: { ...p, category: p.category.label } };
+  return { ok: true, value: toProduct(p) };
 }
 
 export async function deleteProductImage(id: string): Promise<ApiResponse<{}>> {

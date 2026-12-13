@@ -1,5 +1,6 @@
 import { ProductImage } from "@/components";
 import { CartProduct } from "@/interfaces";
+import { currencyFormat } from "@/utils";
 import Image from "next/image";
 
 interface Props {
@@ -22,9 +23,11 @@ export const ProductInOrder = ({ p }: Props) => {
           {p.size} - {p.title}
         </span>
         <p>
-          ${p.price} x {p.quantity}
+          {currencyFormat(p.price)} x {p.quantity}
         </p>
-        <p className="font-bold">Subtotal: ${p.quantity * p.price}</p>
+        <p className="font-bold">
+          Subtotal: {currencyFormat((Math.round(p.price * 100) * p.quantity) / 100)}
+        </p>
       </div>
     </div>
   );

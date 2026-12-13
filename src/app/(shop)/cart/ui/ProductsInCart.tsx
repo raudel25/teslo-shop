@@ -3,6 +3,7 @@
 import { ProductImage, QuantitySelector } from "@/components";
 import { CartProduct } from "@/interfaces";
 import { cartStore } from "@/store";
+import { currencyFormat } from "@/utils";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -38,7 +39,7 @@ export const ProductsInCart = () => {
             >
               {p.size} - {p.title}
             </Link>
-            <p className="mb-1">${p.price}</p>
+            <p className="mb-1">{currencyFormat(p.price)}</p>
             <QuantitySelector
               quantity={p.quantity}
               maxQuantity={p.inStock}

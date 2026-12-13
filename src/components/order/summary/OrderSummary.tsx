@@ -1,11 +1,20 @@
+import { TAX_PERCENT } from "@/conf/order";
 import { CartProduct } from "@/interfaces";
-import { currencyFormat } from "@/utils";
+import { currencyFormat, getOrderTotals } from "@/utils";
 
 interface Props {
   products: CartProduct[];
+  // Existing orders keep the rate they were created with.
+  taxPercent?: number;
 }
 
-export const OrderSummary = ({ products }: Props) => {
+export const OrderSummary = ({ products, taxPercent = TAX_PERCENT }: Props) => {
+  const articles = products.reduce((total, item) => item.quantity + total, 0);
+  const { subtotalCents, taxCents, totalCents } = getOrderTotals(
+    products,
+    taxPercent
+  );
+
   return (
     <div>
       <h2 className="text-2xl mb-2">Order summary</h2>
@@ -13,40 +22,18 @@ export const OrderSummary = ({ products }: Props) => {
       <div className="grid grid-cols-2">
         <span>No. Products</span>
         <span className="text-right">
-          {products.reduce((total, item) => item.quantity + total, 0)}{" "}
-          {products.reduce((total, item) => item.quantity + total, 0) === 1
-            ? "article"
-            : "articles"}
+          {articles} {articles === 1 ? "article" : "articles"}
         </span>
 
         <span>Subtotal</span>
-        <span className="text-right">
-          {currencyFormat(
-            products.reduce(
-              (price, item) => item.quantity * item.price + price,
-              0
-            )
-          )}
-        </span>
+        <span className="text-right">{currencyFormat(subtotalCents / 100)}</span>
 
-        <span>Taxes (15%)</span>
-        <span className="text-right">
-          {currencyFormat(
-            products.reduce(
-              (price, item) => item.quantity * item.price + price,
-              0
-            ) * 0.15
-          )}
-        </span>
+        <span>Taxes ({taxPercent}%)</span>
+        <span className="text-right">{currencyFormat(taxCents / 100)}</span>
 
         <span className="mt-5 text-2xl">Total:</span>
         <span className="mt-5 text-2xl text-right">
-          {currencyFormat(
-            products.reduce(
-              (price, item) => item.quantity * item.price + price,
-              0
-            ) * 1.15
-          )}
+          {currencyFormat(totalCents / 100)}
         </span>
       </div>
     </div>

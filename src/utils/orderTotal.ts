@@ -3,14 +3,20 @@ interface OrderLine {
   quantity: number;
 }
 
-// Total in cents, so amounts can be compared exactly.
-export const getOrderTotalCents = (lines: OrderLine[], taxPercent: number) => {
-  const subtotal = lines.reduce(
-    (total, line) => line.price * line.quantity + total,
+const toCents = (amount: number) => Math.round(amount * 100);
+
+// Computed in integer cents so the total shown and the amount charged match.
+export const getOrderTotals = (lines: OrderLine[], taxPercent: number) => {
+  const subtotalCents = lines.reduce(
+    (total, line) => toCents(line.price) * line.quantity + total,
     0
   );
+  const taxCents = Math.round((subtotalCents * taxPercent) / 100);
 
-  return Math.round(subtotal * (1 + taxPercent / 100) * 100);
+  return { subtotalCents, taxCents, totalCents: subtotalCents + taxCents };
 };
+
+export const getOrderTotalCents = (lines: OrderLine[], taxPercent: number) =>
+  getOrderTotals(lines, taxPercent).totalCents;
 
 export const centsToAmount = (cents: number) => (cents / 100).toFixed(2);

@@ -1,6 +1,7 @@
 "use server";
 
 import { Address, ApiResponse, Order, Size } from "@/interfaces";
+import { TAX_PERCENT } from "@/conf/order";
 import { getSessionUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
@@ -60,7 +61,7 @@ export async function createOrder(
     )
   );
 
-  const tax = 15;
+  const tax = TAX_PERCENT;
 
   try {
     const order = await prisma.$transaction(async (tx) => {
@@ -119,6 +120,7 @@ export async function createOrder(
       ok: true,
       value: {
         ...order,
+        tax: order.tax.toNumber(),
         deliveryAddress: order.deliveryAddress as any,
         orderProducts: [],
       },
