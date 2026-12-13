@@ -10,6 +10,26 @@ import {
 import { getAdminUser, getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 
+interface OrderProductWithProduct {
+  productId: string;
+  quantity: number;
+  size: CartProduct["size"];
+  price: number;
+  product: { slug: string; title: string; images: { url: string }[] };
+}
+
+// Products can have no images; the UI falls back to a placeholder.
+const toCartProduct = (p: OrderProductWithProduct): CartProduct => ({
+  id: p.productId,
+  slug: p.product.slug,
+  quantity: p.quantity,
+  size: p.size,
+  price: p.price,
+  title: p.product.title,
+  image: p.product.images[0]?.url,
+  inStock: 0,
+});
+
 export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
   const user = await getSessionUser();
   if (!user) return { ok: false, message: "Unauthorized" };
@@ -38,18 +58,7 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
     value: {
       ...order,
       deliveryAddress: order.deliveryAddress as any,
-      orderProducts: order.orderProducts.map(
-        (p): CartProduct => ({
-          id: p.productId,
-          slug: p.product.slug,
-          quantity: p.quantity,
-          size: p.size,
-          price: p.price,
-          title: p.product.title,
-          image: p.product.images[0].url,
-          inStock: 0,
-        })
-      ),
+      orderProducts: order.orderProducts.map(toCartProduct),
     },
   };
 }
@@ -91,18 +100,7 @@ export async function getOrdersByUser({
       data: orders.map((order) => ({
         ...order,
         deliveryAddress: order.deliveryAddress as any,
-        orderProducts: order.orderProducts.map(
-          (p): CartProduct => ({
-            id: p.productId,
-            slug: p.product.slug,
-            quantity: p.quantity,
-            size: p.size,
-            price: p.price,
-            title: p.product.title,
-            image: p.product.images[0].url,
-            inStock: 0,
-          })
-        ),
+        orderProducts: order.orderProducts.map(toCartProduct),
       })),
     },
   };
@@ -140,18 +138,7 @@ export async function getOrders({
       data: orders.map((order) => ({
         ...order,
         deliveryAddress: order.deliveryAddress as any,
-        orderProducts: order.orderProducts.map(
-          (p): CartProduct => ({
-            id: p.productId,
-            slug: p.product.slug,
-            quantity: p.quantity,
-            size: p.size,
-            price: p.price,
-            title: p.product.title,
-            image: p.product.images[0].url,
-            inStock: 0,
-          })
-        ),
+        orderProducts: order.orderProducts.map(toCartProduct),
       })),
     },
   };
