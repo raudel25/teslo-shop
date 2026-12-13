@@ -27,4 +27,26 @@ describe("searchProducts", () => {
       "shirtxx",
     ]);
   });
+
+  it("finds a word in the middle of the title", async () => {
+    await productNamed("Men's Quilted Shirt Jacket");
+    await productNamed("Kids Corp Jacket");
+    await productNamed("Men's Haha Yes Tee");
+
+    const res = await searchProducts("jacket", {});
+
+    expect(res.value?.data.map((p) => p.title).sort()).toEqual([
+      "Kids Corp Jacket",
+      "Men's Quilted Shirt Jacket",
+    ]);
+  });
+
+  it("matches LIKE wildcards literally", async () => {
+    await productNamed("100% cotton tee");
+    await productNamed("Plain tee");
+
+    const res = await searchProducts("%", {});
+
+    expect(res.value?.data.map((p) => p.title)).toEqual(["100% cotton tee"]);
+  });
 });

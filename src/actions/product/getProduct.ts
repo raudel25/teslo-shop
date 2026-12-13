@@ -65,11 +65,15 @@ export async function searchProducts(
   query: string,
   { page = 1, take = 12 }: PaginatedRequest
 ): Promise<ApiResponse<PaginatedResponse<Product>>> {
-  const products = await prisma.$queryRaw<Product[]>`
-    SELECT *
+  // Matches the query anywhere in the title or slug, or a close typo of the
+  // whole title. LIKE wildcards typed by the user are matched literally.
+  const contains = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+
+  const products = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id
     FROM "Product"
     WHERE levenshtein(title, ${query}) < 5 OR levenshtein(slug, ${query}) < 5
-          OR (title ILIKE ${query + "%"} OR slug ILIKE ${query + "%"})
+          OR title ILIKE ${contains} OR slug ILIKE ${contains}
     ORDER BY LEAST(levenshtein(title, ${query}), levenshtein(slug, ${query}))
     LIMIT ${take} OFFSET ${(page - 1) * take};
   `;
@@ -78,7 +82,7 @@ export async function searchProducts(
     SELECT COUNT(*) AS count
     FROM "Product"
     WHERE levenshtein(title, ${query}) < 5 OR levenshtein(slug, ${query}) < 5
-          OR (title ILIKE ${query + "%"} OR slug ILIKE ${query + "%"})
+          OR title ILIKE ${contains} OR slug ILIKE ${contains}
   `;
 
   const totalProducts = Number(count[0].count);
