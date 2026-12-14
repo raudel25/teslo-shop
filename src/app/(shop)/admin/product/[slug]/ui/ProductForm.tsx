@@ -172,7 +172,7 @@ export const ProductForm = ({ product, categories }: Props) => {
           <div className="flex flex-col mb-2">
             <span>Category</span>
             <select
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-gray-200 select"
               {...register("categoryId", { required: true })}
             >
               <option value="">[Seleccione]</option>

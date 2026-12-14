@@ -21,7 +21,7 @@ export const SearchFilters = ({ filters, categories }: Props) => (
 
     <label className="flex flex-col text-sm">
       Category
-      <select name="category" defaultValue={filters.category ?? ""} className={field}>
+      <select name="category" defaultValue={filters.category ?? ""} className={`${field} select`}>
         <option value="">All</option>
         {categories.map((c) => (
           <option key={c.id} value={c.slug}>
@@ -33,7 +33,7 @@ export const SearchFilters = ({ filters, categories }: Props) => (
 
     <label className="flex flex-col text-sm">
       Size in stock
-      <select name="size" defaultValue={filters.size ?? ""} className={field}>
+      <select name="size" defaultValue={filters.size ?? ""} className={`${field} select`}>
         <option value="">Any</option>
         {SIZES.map((size) => (
           <option key={size} value={size}>
@@ -69,7 +69,7 @@ export const SearchFilters = ({ filters, categories }: Props) => (
 
     <label className="flex flex-col text-sm">
       Sort by
-      <select name="sort" defaultValue={filters.sort} className={field}>
+      <select name="sort" defaultValue={filters.sort} className={`${field} select`}>
         {Object.entries(SORTS).map(([value, label]) => (
           <option key={value} value={value}>
             {label}

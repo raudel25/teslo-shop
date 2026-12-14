@@ -131,7 +131,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       <div className="flex flex-col mb-2">
         <span>Country</span>
         <select
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-gray-200 select"
           {...register("countryId", { required: true })}
         >
           <option value="">[ Select ]</option>

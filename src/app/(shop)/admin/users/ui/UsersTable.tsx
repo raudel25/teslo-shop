@@ -71,7 +71,7 @@ export const UsersTable = ({ users }: Props) => {
                 <select
                   value={user.role}
                   onChange={(e) => handleChange(user, e.target.value)}
-                  className="text-sm w-full p-2 text-gray-900"
+                  className="text-sm w-full p-2 text-gray-900 select"
                 >
                   <option value="admin">Admin</option>
                   <option value="user">User</option>
