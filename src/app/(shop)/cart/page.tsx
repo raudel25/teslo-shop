@@ -19,7 +19,7 @@ export default function CartPage() {
             <ProductsInCart />
           </div>
 
-          <div className="bg-white rounded-xl shadow-xl p-7 h-fit">
+          <div className="bg-surface rounded-xl shadow-xl p-7 h-fit">
             <OrderSummaryInCart />
             <div className="mt-5 mb-2 w-full">
               <Link

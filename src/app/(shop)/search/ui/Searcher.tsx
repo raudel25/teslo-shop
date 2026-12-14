@@ -33,7 +33,7 @@ export const Searcher = () => {
         onChange={(e) => setSearch(e.target.value)}
         type="text"
         placeholder="Search"
-        className="w-full bg-gray-50 rounded pl-10 py-1 pr-10 border-b-2 text-lg border-gray-200 focus:outline-none focus:border-blue-500 "
+        className="w-full bg-surface rounded pl-10 py-1 pr-10 border-b-2 text-lg border-border focus:outline-none focus:border-accent "
       />
     </div>
   );

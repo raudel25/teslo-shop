@@ -166,6 +166,12 @@ arguments, whatever page renders it.
   `fix:`, `test:`, `docs:`, `ci:`, `chore:`. One commit per change; the body
   explains why when it isn't obvious.
 - Code, comments, UI texts, commits and the changelog are in English.
+- Colors come from the semantic tokens of `tailwind.config.ts` (`background`,
+  `surface`, `muted`, `foreground`, `muted-foreground`, `border`, `accent`,
+  `danger`, `success`, `warning`), CSS variables with a light and a dark
+  value in `globals.css`. Don't use palette colors like `bg-white` or
+  `text-gray-900`: they don't change with the theme. For colored labels use
+  a tinted background (`bg-success/15 text-success`), readable in both.
 - Comments explain why, not what, and stay short.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog groups:
   `Added`, `Changed`, `Fixed`, `Removed`, `Security`), described for users,

@@ -59,7 +59,7 @@ export const Sidebar = ({ categories }: Props) => {
           closeSideMenu();
           item.onClick!();
         }}
-        className="flex items-center mt-3 p-2 hover:bg-gray-100 rounded transition-all"
+        className="flex items-center mt-3 p-2 hover:bg-muted rounded transition-all"
       >
         {item.icon}
         <span className="ml-3 text-sm">{item.text}</span>
@@ -68,7 +68,7 @@ export const Sidebar = ({ categories }: Props) => {
       <Link
         key={idx}
         href={item.link!}
-        className="flex items-center mt-3 p-2 hover:bg-gray-100 rounded transition-all"
+        className="flex items-center mt-3 p-2 hover:bg-muted rounded transition-all"
         onClick={() => closeSideMenu()}
       >
         {item.icon}
@@ -91,7 +91,7 @@ export const Sidebar = ({ categories }: Props) => {
 
       <nav
         className={clsx(
-          "fixed p-5 top-0 right-0 h-screen w-[400px] bg-white z-20 shadow-2xl transform transition-all duration-300",
+          "fixed p-5 top-0 right-0 h-screen w-[400px] bg-surface z-20 shadow-2xl transform transition-all duration-300",
           {
             "translate-x-full": !isSideMenu,
           }
@@ -114,7 +114,7 @@ export const Sidebar = ({ categories }: Props) => {
             onChange={(e) => setSearch(e.target.value)}
             type="text"
             placeholder="Search"
-            className="w-full bg-gray-50 rounded pl-10 py-1 pr-10 border-b-2 text-sm border-gray-200 focus:outline-none focus:border-blue-500"
+            className="w-full bg-surface rounded pl-10 py-1 pr-10 border-b-2 text-sm border-border focus:outline-none focus:border-accent"
           />
         </div>
 
@@ -151,7 +151,7 @@ export const Sidebar = ({ categories }: Props) => {
         </div>
         {session?.user?.role === "admin" && (
           <>
-            <div className="w-full h-px bg-gray-200 my-10" />
+            <div className="w-full h-px bg-muted my-10" />
 
             {[
               {
@@ -177,7 +177,7 @@ export const Sidebar = ({ categories }: Props) => {
             ].map(getMenuItem)}
           </>
         )}
-        <div className="w-full h-px bg-gray-200 my-10" />
+        <div className="w-full h-px bg-muted my-10" />
 
         <div className="grid grid-cols-3">
           {categories
@@ -185,7 +185,7 @@ export const Sidebar = ({ categories }: Props) => {
             .map((c, idx) => (
               <Link
                 key={idx}
-                className="m-2 p-2 rounded-md transition-all hover:bg-gray-100 text-center"
+                className="m-2 p-2 rounded-md transition-all hover:bg-muted text-center"
                 href={`/category/${c.slug}`}
                 onClick={() => closeSideMenu()}
               >

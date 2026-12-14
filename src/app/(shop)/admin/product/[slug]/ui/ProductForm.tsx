@@ -137,7 +137,7 @@ export const ProductForm = ({ product, categories }: Props) => {
             <span>Title</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("title", { required: true })}
             />
           </div>
@@ -146,7 +146,7 @@ export const ProductForm = ({ product, categories }: Props) => {
             <span>Slug</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("slug", { required: true })}
             />
           </div>
@@ -155,7 +155,7 @@ export const ProductForm = ({ product, categories }: Props) => {
             <span>Description</span>
             <textarea
               rows={5}
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("description", { required: true })}
             ></textarea>
           </div>
@@ -164,7 +164,7 @@ export const ProductForm = ({ product, categories }: Props) => {
             <span>Price</span>
             <input
               type="number"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("price", { required: true, min: 0 })}
             />
           </div>
@@ -172,7 +172,7 @@ export const ProductForm = ({ product, categories }: Props) => {
           <div className="flex flex-col mb-2">
             <span>Category</span>
             <select
-              className="p-2 border rounded-md bg-gray-200 select"
+              className="p-2 border rounded-md bg-muted select"
               {...register("categoryId", { required: true })}
             >
               <option value="">[Seleccione]</option>
@@ -202,7 +202,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                       onClick={() => onSizeChanged(size)}
                       className={clsx(
                         "p-2 border rounded-md w-14 transition-all text-center",
-                        { "bg-blue-500 text-white": offered }
+                        { "bg-accent text-white": offered }
                       )}
                     >
                       {size}
@@ -212,7 +212,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                         type="number"
                         min={0}
                         aria-label={`Stock for size ${size}`}
-                        className="p-2 border rounded-md bg-gray-200 w-24"
+                        className="p-2 border rounded-md bg-muted w-24"
                         {...register(`stock.${size}`, {
                           required: true,
                           min: 0,
@@ -231,7 +231,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                 type="file"
                 {...register("images")}
                 multiple
-                className="p-2 border rounded-md bg-gray-200"
+                className="p-2 border rounded-md bg-muted"
                 accept="image/png, image/jpeg, image/webp, image/avif"
               />
             </div>

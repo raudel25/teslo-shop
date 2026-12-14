@@ -21,9 +21,9 @@ export const PayPalBtn = ({ orderId }: Props) => {
   if (isPending)
     return (
       <div className="animate-pulse">
-        <div className="h-10 mb-3 bg-gray-300 rounded" />
-        <div className="h-10 mb-3 bg-gray-300 rounded" />
-        <div className="h-10 bg-gray-300 rounded" />
+        <div className="h-10 mb-3 bg-muted rounded" />
+        <div className="h-10 mb-3 bg-muted rounded" />
+        <div className="h-10 bg-muted rounded" />
       </div>
     );
 
@@ -48,7 +48,7 @@ export const PayPalBtn = ({ orderId }: Props) => {
 
   return (
     <>
-      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mb-3 text-sm text-danger">{error}</p>}
       <PayPalButtons createOrder={createOrder} onApprove={onApprove} />
     </>
   );

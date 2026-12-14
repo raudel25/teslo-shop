@@ -14,11 +14,11 @@ const formatDate = (date: Date) =>
 export const OrderTimeline = ({ events }: Props) => (
   <div className="mb-5">
     <h2 className="text-xl mb-3">History</h2>
-    <ol className="border-l-2 border-gray-300 ml-2">
+    <ol className="border-l-2 border-border ml-2">
       {events.map((event, idx) => (
         <li key={idx} className="ml-4 mb-3">
           <p className="font-bold">{ORDER_STATUS_LABELS[event.status]}</p>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             {formatDate(event.createdAt)}
             {event.note && ` · ${event.note}`}
           </p>

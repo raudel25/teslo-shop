@@ -22,7 +22,7 @@ export default async function CheckoutPage() {
             <ProductsInCheckout />
           </div>
 
-          <div className="bg-white rounded-xl shadow-xl p-7 h-fit">
+          <div className="bg-surface rounded-xl shadow-xl p-7 h-fit">
             <CheckoutClient countries={countries ?? []} />
           </div>
         </div>

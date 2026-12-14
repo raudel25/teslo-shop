@@ -1,0 +1,35 @@
+"use client";
+
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+import { IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
+
+// Switches between light and dark. Until the user picks one, the theme
+// follows the system.
+export const ThemeToggle = () => {
+  const { resolvedTheme, setTheme } = useTheme();
+  // The theme is only known in the browser: render a placeholder of the same
+  // size on the server to avoid a hydration mismatch.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return <span className="mx-2 inline-block h-5 w-5" />;
+
+  const dark = resolvedTheme === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+
+  return (
+    <button
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
+      className="mx-2"
+    >
+      {dark ? (
+        <IoSunnyOutline className="h-5 w-5" />
+      ) : (
+        <IoMoonOutline className="h-5 w-5" />
+      )}
+    </button>
+  );
+};

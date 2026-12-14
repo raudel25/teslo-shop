@@ -7,6 +7,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Dark mode: it follows the system by default, and the button in the header
+  switches between light and dark.
 - Order lifecycle: orders are awaiting payment, paid, shipped, delivered,
   cancelled or refunded, and show the history of their changes. The admin
   marks orders as shipped and delivered, and customers can cancel unpaid

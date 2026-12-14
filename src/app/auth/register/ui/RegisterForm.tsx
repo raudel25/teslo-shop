@@ -42,8 +42,8 @@ export const RegisterForm = () => {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
       <label htmlFor="email">Full name</label>
       <input
-        className={clsx("px-5 py-2 border bg-gray-200 rounded mb-5", {
-          "border-red-500": errors.name,
+        className={clsx("px-5 py-2 border bg-muted rounded mb-5", {
+          "border-danger": errors.name,
         })}
         type="text"
         autoFocus
@@ -52,8 +52,8 @@ export const RegisterForm = () => {
 
       <label htmlFor="email">Email</label>
       <input
-        className={clsx("px-5 py-2 border bg-gray-200 rounded mb-5", {
-          "border-red-500": errors.email,
+        className={clsx("px-5 py-2 border bg-muted rounded mb-5", {
+          "border-danger": errors.email,
         })}
         type="email"
         {...register("email", { required: true, pattern: /^\S+@\S+$/i })}
@@ -61,22 +61,22 @@ export const RegisterForm = () => {
 
       <label htmlFor="email">Password</label>
       <input
-        className={clsx("px-5 py-2 border bg-gray-200 rounded mb-5", {
-          "border-red-500": errors.password,
+        className={clsx("px-5 py-2 border bg-muted rounded mb-5", {
+          "border-danger": errors.password,
         })}
         type="password"
         {...register("password", { required: true, minLength: 6 })}
       />
 
-      <span className="text-red-500">{errorMessage} </span>
+      <span className="text-danger">{errorMessage} </span>
 
       <button className="btn-primary">Register</button>
 
       {/* divisor l ine */}
       <div className="flex items-center my-5">
-        <div className="flex-1 border-t border-gray-500"></div>
-        <div className="px-2 text-gray-800">O</div>
-        <div className="flex-1 border-t border-gray-500"></div>
+        <div className="flex-1 border-t border-border"></div>
+        <div className="px-2 text-foreground">O</div>
+        <div className="flex-1 border-t border-border"></div>
       </div>
 
       <Link href="/auth/login" className="btn-secondary text-center">

@@ -21,7 +21,7 @@ export const AddToCart = ({ product }: Props) => {
   const stock = product.variants.find((v) => v.size === size)?.stock ?? 0;
 
   if (!firstAvailable)
-    return <p className="my-5 text-lg font-bold text-red-600">Sold out</p>;
+    return <p className="my-5 text-lg font-bold text-danger">Sold out</p>;
 
   const onSizeChange = (newSize: Size) => {
     setSize(newSize);
@@ -51,7 +51,7 @@ export const AddToCart = ({ product }: Props) => {
       />
 
       <p
-        className={stock <= LOW_STOCK ? "mb-3 text-sm text-red-600" : "mb-3 text-sm"}
+        className={stock <= LOW_STOCK ? "mb-3 text-sm text-danger" : "mb-3 text-sm"}
       >
         {stock <= LOW_STOCK ? `Only ${stock} left` : `${stock} in stock`}
       </p>

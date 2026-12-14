@@ -21,7 +21,7 @@ export const SizeSelector = ({ selectedSize, variants, onChange }: Props) => {
             className={clsx("mx-2 text-lg", {
               underline: size === selectedSize,
               "hover:underline": stock > 0,
-              "line-through text-gray-400 cursor-not-allowed": stock === 0,
+              "line-through text-muted-foreground cursor-not-allowed": stock === 0,
             })}
           >
             {size}

@@ -40,13 +40,13 @@ export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
             ))}
           </div>
 
-          <div className="bg-white rounded-xl shadow-xl p-7 h-fit">
+          <div className="bg-surface rounded-xl shadow-xl p-7 h-fit">
             <DeliveryAddressSummary
               address={order.deliveryAddress}
               countries={countries}
             />
 
-            <div className="h-0.5 w-full rounded bg-gray-200 mb-10"></div>
+            <div className="h-0.5 w-full rounded bg-muted mb-10"></div>
 
             <OrderSummary products={order.orderProducts} taxPercent={order.tax} />
 

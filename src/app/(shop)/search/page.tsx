@@ -32,7 +32,7 @@ export default async function SearchPage({ searchParams }: Props) {
         </Suspense>
       </div>
       <SearchFilters filters={filters} categories={categories.value ?? []} />
-      <p className="mb-5 text-sm text-gray-600">
+      <p className="mb-5 text-sm text-muted-foreground">
         {count === 1 ? "1 product" : `${count} products`}
       </p>
       <ProductGrid products={data} />

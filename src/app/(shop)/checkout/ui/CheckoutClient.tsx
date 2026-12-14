@@ -41,10 +41,10 @@ export const CheckoutClient = ({ countries }: Props) => {
     <>
       {loading && <Spinner />}
       <DeliveryAddressSummary countries={countries} address={address} />
-      <div className="h-0.5 w-full rounded bg-gray-200 mb-10"></div>
+      <div className="h-0.5 w-full rounded bg-muted mb-10"></div>
       <OrderSummary products={products} />
 
-      {error && <p className="text-red-500">{error}</p>}
+      {error && <p className="text-danger">{error}</p>}
 
       <div className="mt-5 mb-2 w-full">
         <button

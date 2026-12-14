@@ -17,7 +17,7 @@ export const QuantitySelector = ({
         <IoRemoveCircleOutline size={20} />
       </button>
 
-      <span className="w-20 mx-3 px-5 bg-gray-100 text-center rounded">
+      <span className="w-20 mx-3 px-5 bg-muted text-center rounded">
         {quantity}
       </span>
 

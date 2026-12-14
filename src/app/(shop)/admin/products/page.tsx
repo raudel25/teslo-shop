@@ -31,35 +31,35 @@ export default async function AdminProductsPage({ searchParams }: Props) {
 
       <div className="mb-10">
         <table className="min-w-full">
-          <thead className="bg-gray-200 border-b">
+          <thead className="bg-muted border-b">
             <tr>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
                 Image
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
                 Title
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
                 Price
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
                 Category
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
                 Stock by size
               </th>
@@ -69,9 +69,9 @@ export default async function AdminProductsPage({ searchParams }: Props) {
             {products.map((product) => (
               <tr
                 key={product.id}
-                className="bg-white border-b transition duration-300 ease-in-out hover:bg-gray-100"
+                className="bg-surface border-b transition duration-300 ease-in-out hover:bg-muted"
               >
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                   <Link href={`/product/${product.slug}`}>
                     <ProductImage
                       src={product.images.at(0)?.url}
@@ -82,7 +82,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     />
                   </Link>
                 </td>
-                <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                   <Link
                     href={`/admin/product/${product.slug}`}
                     className="hover:underline"
@@ -90,19 +90,19 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     {product.title}
                   </Link>
                 </td>
-                <td className="text-sm font-bold  text-gray-900 px-6 py-4 whitespace-nowrap">
+                <td className="text-sm font-bold  text-foreground px-6 py-4 whitespace-nowrap">
                   {currencyFormat(product.price)}
                 </td>
 
-                <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                   {product.category}
                 </td>
 
-                <td className="text-sm text-gray-900 px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground px-6 py-4 whitespace-nowrap">
                   {product.variants.map(({ size, stock }) => (
                     <span
                       key={size}
-                      className={clsx("mr-3", { "text-red-600": stock === 0 })}
+                      className={clsx("mr-3", { "text-danger": stock === 0 })}
                     >
                       {size} <b>{stock}</b>
                     </span>

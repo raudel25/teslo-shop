@@ -28,12 +28,12 @@ export const ProductGridItem = ({ product }: Props) => {
         />
       </Link>
       <div className="p-4 flex flex-col">
-        <Link href={`/product/${product.slug}`} className="hover:text-blue-600">
+        <Link href={`/product/${product.slug}`} className="hover:text-accent">
           {product.title}
         </Link>
         <span className="font-bold">{currencyFormat(product.price)}</span>
         {soldOut && (
-          <span className="text-sm font-bold text-red-600">Sold out</span>
+          <span className="text-sm font-bold text-danger">Sold out</span>
         )}
       </div>
     </div>

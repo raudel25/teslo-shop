@@ -8,7 +8,7 @@ interface Props {
   categories: Category[];
 }
 
-const field = "p-2 border rounded-md bg-gray-50";
+const field = "p-2 border rounded-md bg-surface";
 
 // A plain GET form: it works without JavaScript and the URL of the results
 // can be shared. Applying filters starts again from the first page.

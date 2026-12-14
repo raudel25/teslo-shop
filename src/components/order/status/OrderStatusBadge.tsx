@@ -16,11 +16,13 @@ interface Props {
 
 export const OrderStatusBadge = ({ status }: Props) => (
   <span
-    className={clsx("rounded-full px-3 py-1 text-xs font-bold text-white", {
-      "bg-amber-500": status === "pending",
-      "bg-green-700": status === "paid" || status === "delivered",
-      "bg-blue-600": status === "shipped",
-      "bg-gray-500": status === "cancelled" || status === "refunded",
+    // Tinted background and text of the same color: readable in both themes.
+    className={clsx("rounded-full px-3 py-1 text-xs font-bold", {
+      "bg-warning/15 text-warning": status === "pending",
+      "bg-success/15 text-success": status === "paid" || status === "delivered",
+      "bg-accent/15 text-accent": status === "shipped",
+      "bg-muted text-muted-foreground":
+        status === "cancelled" || status === "refunded",
     })}
   >
     {ORDER_STATUS_LABELS[status]}

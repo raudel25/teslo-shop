@@ -61,7 +61,7 @@ export const Pagination = ({ totalPages }: Props) => {
         <ul className="flex list-style-none">
           <li className="page-item">
             <Link
-              className="page-link relative block py-1.5 px-3 border-0 bg-transparent outline-none transition-all duration-300 rounded text-gray-800 hover:text-gray-800 hover:bg-gray-200 focus:shadow-none"
+              className="page-link relative block py-1.5 px-3 border-0 bg-transparent outline-none transition-all duration-300 rounded text-foreground hover:text-foreground hover:bg-muted focus:shadow-none"
               href={ createPageUrl( currentPage - 1 ) }
             >
               <IoChevronBackOutline size={20} />
@@ -75,9 +75,9 @@ export const Pagination = ({ totalPages }: Props) => {
                 <Link
                   className={
                     clsx(
-                      "page-link relative block py-1.5 px-3 border-0 outline-none transition-all duration-300 rounded text-gray-800 hover:text-gray-800 hover:bg-gray-200 focus:shadow-none",
+                      "page-link relative block py-1.5 px-3 border-0 outline-none transition-all duration-300 rounded text-foreground hover:text-foreground hover:bg-muted focus:shadow-none",
                       {
-                        'bg-blue-600 shadow-sm text-white hover:text-white hover:bg-blue-700': page === currentPage
+                        'bg-accent shadow-sm text-white hover:text-white hover:bg-accent-hover': page === currentPage
                       }
                     )
                   }
@@ -96,7 +96,7 @@ export const Pagination = ({ totalPages }: Props) => {
 
           <li className="page-item">
             <Link
-              className="page-link relative block py-1.5 px-3 border-0 bg-transparent outline-none transition-all duration-300 rounded text-gray-800 hover:text-gray-800 hover:bg-gray-200 focus:shadow-none"
+              className="page-link relative block py-1.5 px-3 border-0 bg-transparent outline-none transition-all duration-300 rounded text-foreground hover:text-foreground hover:bg-muted focus:shadow-none"
               href={ createPageUrl( currentPage + 1 ) }
             >
               <IoChevronForwardOutline size={20} />

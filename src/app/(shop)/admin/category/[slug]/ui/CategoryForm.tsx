@@ -88,7 +88,7 @@ export const CategoryForm = ({ category }: Props) => {
             <span>Title</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("title", { required: true })}
             />
           </div>
@@ -97,7 +97,7 @@ export const CategoryForm = ({ category }: Props) => {
             <span>Subtitle</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("subTitle")}
             />
           </div>
@@ -120,7 +120,7 @@ export const CategoryForm = ({ category }: Props) => {
             <span>Slug</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("slug", { required: true })}
             />
           </div>
@@ -129,7 +129,7 @@ export const CategoryForm = ({ category }: Props) => {
             <span>Label</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("label", { required: true })}
             />
           </div>
