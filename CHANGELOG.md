@@ -82,6 +82,7 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The store has side margins on mobile, and the product slideshow no longer
   overflows the screen.
 - The "Add to cart" button said "Add to car".
+- The arrow of dropdowns no longer sits against their edge.
 - The seed script no longer fails or leaves the database half filled.
 
 ### Security
