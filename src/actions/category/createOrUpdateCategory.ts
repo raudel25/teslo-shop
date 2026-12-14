@@ -1,17 +1,21 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { ApiResponse } from "@/interfaces";
+import { getAdminUser } from "@/lib/auth-guard";
+import { toErrorMessage, UserFacingError } from "@/lib/errors";
 import prisma from "@/lib/prisma";
 import { Category } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { toSlug } from "@/utils";
 
 const categorySchema = z.object({
   id: z.string().uuid().optional().nullable(),
   title: z.string().min(3).max(255),
   subTitle: z.string().min(3).max(255).optional().nullable(),
   label: z.string().min(3).max(255),
-  slug: z.string().min(3).max(255),
+  slug: z.string().transform(toSlug).pipe(z.string().min(3).max(255)),
   isMain: z.preprocess((val) => {
     if (typeof val === "string") {
       return val.toLowerCase() === "true";
@@ -23,17 +27,18 @@ const categorySchema = z.object({
 export async function createOrUpdateCategory(
   formData: FormData
 ): Promise<ApiResponse<Category>> {
+  const t = await getTranslations("errors");
+  if (!(await getAdminUser())) return { ok: false, message: t("unauthorized") };
+
   const data = Object.fromEntries(formData);
-  console.log(data);
 
   const categoryParsed = categorySchema.safeParse(data);
 
   if (!categoryParsed.success)
-    return { ok: false, message: "Invalid form data" };
+    return { ok: false, message: t("invalidFormData") };
 
   const { id, ...category } = categoryParsed.data;
 
-  console.log(category);
 
   try {
     const c = await prisma.$transaction(async (tx) => {
@@ -43,7 +48,7 @@ export async function createOrUpdateCategory(
           where: { slug: category.slug, NOT: id ? { id: id } : undefined },
         })
       )
-        throw new Error("There is a category with the same slug");
+        throw new UserFacingError(t("categorySlugTaken"));
 
       if (id)
         c = await tx.category.update({
@@ -62,7 +67,7 @@ export async function createOrUpdateCategory(
       return c;
     });
     return { ok: true, value: c };
-  } catch (error: any) {
-    return { ok: false, message: error?.message };
+  } catch (error) {
+    return { ok: false, message: await toErrorMessage(error) };
   }
 }

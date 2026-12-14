@@ -1,0 +1,272 @@
+{
+  "home": {
+    "title": "Tienda",
+    "subtitle": "Todos los productos"
+  },
+  "product": {
+    "notFound": "Producto no encontrado",
+    "description": "Descripción",
+    "soldOut": "Agotado",
+    "onlyLeft": "Solo quedan {count}",
+    "inStock": "{count} disponibles",
+    "addToCart": "Añadir al carrito",
+    "availableSizes": "Tallas disponibles"
+  },
+  "cart": {
+    "title": "Carrito",
+    "addMore": "Añade más artículos",
+    "continueShopping": "Seguir comprando",
+    "checkout": "Pagar",
+    "remove": "Quitar",
+    "empty": "Tu carrito está vacío",
+    "comeBack": "Volver"
+  },
+  "orderSummary": {
+    "title": "Resumen del pedido",
+    "products": "Productos",
+    "articles": "{count, plural, one {# artículo} other {# artículos}}",
+    "subtotal": "Subtotal",
+    "taxes": "Impuestos ({percent} %)",
+    "total": "Total:",
+    "lineSubtotal": "Subtotal: {amount}"
+  },
+  "address": {
+    "delivery": "Dirección de entrega",
+    "postalCodeShort": "CP {code}",
+    "address": "Dirección",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "address2": "Dirección 2 (opcional)",
+    "postalCode": "Código postal",
+    "city": "Ciudad",
+    "country": "País",
+    "phone": "Teléfono",
+    "remember": "¿Recordar la dirección?",
+    "select": "[ Seleccionar ]",
+    "next": "Siguiente"
+  },
+  "checkout": {
+    "title": "Confirmar pedido",
+    "addMore": "Añade más artículos",
+    "editCart": "Editar carrito",
+    "submit": "Realizar pedido"
+  },
+  "orders": {
+    "title": "Pedidos",
+    "allTitle": "Todos los pedidos",
+    "order": "Pedido #{number}",
+    "id": "#ID",
+    "fullName": "Nombre completo",
+    "status": "Estado",
+    "options": "Opciones",
+    "see": "Ver pedido"
+  },
+  "orderStatus": {
+    "pending": "Pendiente de pago",
+    "paid": "Pagado",
+    "shipped": "Enviado",
+    "delivered": "Entregado",
+    "cancelled": "Cancelado",
+    "refunded": "Reembolsado",
+    "history": "Historial",
+    "reservedFor": "Tus artículos están reservados durante <b>{time}</b>. Paga antes para conservarlos.",
+    "confirmingPayment": "Confirmando tu pago…",
+    "paymentNotConfirmed": "Aún no hemos recibido la confirmación de tu pago. Si se te cobró, el pedido aparecerá como pagado en unos minutos; si no, recarga la página para intentarlo de nuevo.",
+    "notes": {
+      "cancelled_by_customer": "Cancelado por el cliente",
+      "cancelled_by_store": "Cancelado por la tienda",
+      "reservation_expired": "La reserva expiró",
+      "refunded_by_store": "Reembolsado por la tienda",
+      "refunded_in_paypal": "Reembolsado en PayPal",
+      "late_payment_refunded": "Pago recibido después de la cancelación, reembolsado"
+    }
+  },
+  "orderActions": {
+    "ship": "Marcar como enviado",
+    "deliver": "Marcar como entregado",
+    "cancel": "Cancelar pedido",
+    "refund": "Reembolsar",
+    "refundConfirm": "¿Devolver el pago completo al cliente y las unidades al stock?"
+  },
+  "search": {
+    "title": "Buscar",
+    "subtitle": "Encuentra lo que necesitas",
+    "placeholder": "Buscar",
+    "count": "{count, plural, one {# producto} other {# productos}}",
+    "category": "Categoría",
+    "all": "Todas",
+    "size": "Talla disponible",
+    "any": "Cualquiera",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "sort": "Ordenar por",
+    "sorts": {
+      "relevance": "Relevancia",
+      "price-asc": "Precio: de menor a mayor",
+      "price-desc": "Precio: de mayor a menor"
+    },
+    "inStock": "Solo con stock",
+    "apply": "Aplicar",
+    "clear": "Limpiar"
+  },
+  "nav": {
+    "menu": "Menú",
+    "search": "Buscar",
+    "profile": "Perfil",
+    "orders": "Pedidos",
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión",
+    "products": "Productos",
+    "categories": "Categorías",
+    "users": "Usuarios",
+    "dashboard": "Panel",
+    "darkMode": "Cambiar a modo oscuro",
+    "lightMode": "Cambiar a modo claro",
+    "language": "Cambiar idioma",
+    "pagination": "Paginación"
+  },
+  "notFound": {
+    "title": "¡Vaya! Lo sentimos mucho.",
+    "comeBack": "Puedes volver a",
+    "home": "la página de inicio"
+  },
+  "common": {
+    "success": "Listo",
+    "error": "Error",
+    "close": "Cerrar"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "newAccount": "Nueva cuenta",
+    "email": "Email",
+    "password": "Contraseña",
+    "fullName": "Nombre completo",
+    "invalidCredentials": "Credenciales incorrectas",
+    "or": "o"
+  },
+  "admin": {
+    "products": {
+      "title": "Productos",
+      "new": "Nuevo producto",
+      "edit": "Editar producto",
+      "image": "Imagen",
+      "name": "Título",
+      "price": "Precio",
+      "category": "Categoría",
+      "stockBySize": "Stock por talla"
+    },
+    "categories": {
+      "title": "Categorías",
+      "new": "Nueva categoría",
+      "edit": "Editar categoría",
+      "name": "Título",
+      "subtitle": "Subtítulo",
+      "label": "Etiqueta",
+      "type": "Tipo",
+      "main": "Principal",
+      "secondary": "Secundaria"
+    },
+    "users": {
+      "title": "Usuarios",
+      "email": "Email",
+      "fullName": "Nombre completo",
+      "role": "Rol",
+      "admin": "Administrador",
+      "user": "Usuario"
+    },
+    "productForm": {
+      "title": "Título",
+      "slug": "Slug",
+      "description": "Descripción",
+      "price": "Precio",
+      "category": "Categoría",
+      "select": "[ Seleccionar ]",
+      "save": "Guardar",
+      "sizesAndStock": "Tallas y stock",
+      "stockFor": "Stock de la talla {size}",
+      "images": "Imágenes",
+      "delete": "Eliminar",
+      "saved": "Producto guardado"
+    },
+    "categoryForm": {
+      "title": "Título",
+      "subtitle": "Subtítulo",
+      "main": "Principal",
+      "slug": "Slug",
+      "label": "Etiqueta",
+      "save": "Guardar",
+      "saved": "Categoría guardada"
+    },
+    "dashboard": {
+      "title": "Panel",
+      "range": "Periodo",
+      "lastDays": "Últimos {days} días",
+      "revenue": "Ingresos",
+      "paidOrders": "Pedidos pagados",
+      "averageOrder": "Ticket medio",
+      "abandonment": "Pedidos abandonados",
+      "vsPrevious": "{change} frente al periodo anterior",
+      "revenueByDay": "Ingresos por día",
+      "revenueChart": "Ingresos por día",
+      "ordersCount": "{count, plural, one {# pedido} other {# pedidos}}",
+      "showTable": "Ver como tabla",
+      "date": "Fecha",
+      "orders": "Pedidos",
+      "funnel": "Embudo de pedidos",
+      "funnelHelp": "Pedidos creados en el periodo, según hasta dónde llegaron",
+      "funnelCreated": "Creados",
+      "funnelPaid": "Pagados",
+      "funnelShipped": "Enviados",
+      "funnelDelivered": "Entregados",
+      "topProducts": "Más vendidos",
+      "noSales": "Sin ventas en este periodo",
+      "product": "Producto",
+      "units": "Unidades",
+      "lowStock": "Stock bajo",
+      "noLowStock": "Todas las tallas tienen stock",
+      "size": "Talla",
+      "stock": "Stock",
+      "soldOut": "Agotado"
+    }
+  },
+  "errors": {
+    "unauthorized": "No autorizado",
+    "invalidStatus": "Estado no válido",
+    "orderNotFound": "Pedido no encontrado",
+    "onlyUnpaidCancel": "Solo se pueden cancelar pedidos sin pagar",
+    "invalidAddress": "Dirección no válida",
+    "invalidProducts": "Productos no válidos",
+    "productNotFound": "Producto no encontrado",
+    "categoryNotFound": "Categoría no encontrada",
+    "invalidFormData": "Datos del formulario no válidos",
+    "categorySlugTaken": "Ya existe una categoría con ese slug",
+    "invalidForm": "Formulario no válido",
+    "productSlugTaken": "Ya existe un producto con ese slug",
+    "imageNotFound": "Imagen no encontrada",
+    "uploadFailed": "Ocurrió un error al subir las imágenes",
+    "alreadyPaid": "El pedido ya está pagado",
+    "paypalCreateFailed": "No se pudo crear el pedido de PayPal",
+    "cantBePaid": "Este pedido ya no se puede pagar",
+    "paymentFailed": "No se pudo completar el pago",
+    "paymentMismatch": "El pago no coincide con el pedido",
+    "notRefundable": "Solo se pueden reembolsar pedidos pagados que no se hayan enviado",
+    "refundFailed": "PayPal no pudo reembolsar el pago, inténtalo más tarde",
+    "cantChangeOwnRole": "No puedes cambiar tu propio rol",
+    "addressNotFound": "Dirección no encontrada",
+    "invalidData": "Datos no válidos",
+    "userExists": "El usuario ya existe",
+    "cantMarkAs": "El pedido no se puede marcar como {status}",
+    "sizeNotAvailable": "La talla {size} no está disponible para {product}",
+    "notEnoughStock": "No hay stock suficiente de {product} ({size})",
+    "tooManyImages": "Puedes subir hasta {max} imágenes a la vez",
+    "imageType": "{name}: solo se permiten imágenes JPEG, PNG, WebP y AVIF",
+    "imageSize": "{name}: las imágenes no pueden superar los 5 MB",
+    "reservationExpired": "Tu reserva expiró, así que no se cobró nada. Vuelve a hacer el pedido",
+    "generic": "Algo salió mal, inténtalo de nuevo"
+  },
+  "meta": {
+    "home": "Inicio",
+    "description": "Una tienda de ropa con stock por talla, reservas y pagos con PayPal"
+  }
+}

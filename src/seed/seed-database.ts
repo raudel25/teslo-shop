@@ -3,14 +3,20 @@ import { initialData } from "./seed";
 import bcryptjs from "bcryptjs";
 import { countries } from "./seed-country";
 
+// The sample data has one stock number per product; it's split evenly
+// across its sizes, like the migration that introduced variants.
+const splitStock = <T>(stock: number, sizes: T[]) =>
+  sizes.map((size, i) => ({
+    size,
+    stock: Math.floor(stock / sizes.length) + (i < stock % sizes.length ? 1 : 0),
+  }));
+
 async function main() {
   console.log("Seeding database");
 
-  await prisma.$executeRaw`
-    CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;
-  `;
-
-  await Promise.all([
+  // Children before parents, sequentially: running the deletes in parallel
+  // caused foreign key errors and deadlocks.
+  await prisma.$transaction([
     prisma.orderProduct.deleteMany(),
     prisma.order.deleteMany(),
     prisma.address.deleteMany(),
@@ -23,35 +29,45 @@ async function main() {
 
   await prisma.category.createMany({ data: initialData.categories });
 
-  initialData.products.forEach(async (p) => {
-    const category = await prisma.category.findUnique({
-      where: { slug: p.category },
-    });
+  const categories = await prisma.category.findMany();
+
+  for (const p of initialData.products) {
+    const category = categories.find((c) => c.slug === p.category);
+    if (!category) throw new Error(`Unknown category ${p.category}`);
+
     await prisma.product.create({
       data: {
         title: p.title,
         description: p.description,
-        inStock: p.inStock,
         price: p.price,
-        categoryId: category!.id,
+        categoryId: category.id,
         slug: p.slug,
-        sizes: p.sizes,
+        variants: { create: splitStock(p.inStock, p.sizes) },
         images: { create: p.images.map((img) => ({ url: img })) },
       },
     });
-  });
+  }
 
   await prisma.user.createMany({
-    data: initialData.users.map((u) => ({
-      ...u,
-      verifiedEmail: true,
-      password: bcryptjs.hashSync(u.password),
-    })),
+    data: await Promise.all(
+      initialData.users.map(async (u) => ({
+        ...u,
+        verifiedEmail: true,
+        password: await bcryptjs.hash(u.password, 10),
+      }))
+    ),
   });
 
   await prisma.country.createMany({ data: countries });
+
+  console.log(`Seeded ${initialData.products.length} products`);
 }
-(() => {
-  if (process.env.NODE_ENV === "production") return;
-  main();
-})();
+
+if (process.env.NODE_ENV !== "production") {
+  main()
+    .catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
+}

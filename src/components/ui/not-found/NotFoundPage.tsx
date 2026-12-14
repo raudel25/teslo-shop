@@ -1,17 +1,20 @@
 import { titleFont } from "@/conf/fonts";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export const NotFoundPage = () => {
+  const t = useTranslations("notFound");
+
   return (
     <div className="flex flex-col-reverse md:flex-row h-full w-full justify-center items-center align-middle">
       <div className="text-center px-5 mx-5">
         <h2 className={`${titleFont.className} antialiased text-9xl`}>404</h2>
-        <p className="font-semibold text-xl">Woops! We are very sorry.</p>
+        <p className="font-semibold text-xl">{t("title")}</p>
         <p className="font-light">
-          <span>I can come back to </span>
+          <span>{t("comeBack")} </span>
           <Link className="font-normal hover:underline transition-all" href="/">
-            home
+            {t("home")}
           </Link>
         </p>
       </div>

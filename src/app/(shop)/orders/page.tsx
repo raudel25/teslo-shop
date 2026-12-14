@@ -1,10 +1,11 @@
 export const revalidate = 0;
 
 import { getOrdersByUser } from "@/actions/order/getOrder";
-import { auth } from "@/auth.config";
 import { Pagination, Title } from "@/components";
 import { OrdersTable } from "@/components/order/table/OrdersTable";
 import { isNumber } from "@/utils";
+import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 
 interface Props {
   searchParams: { page?: string };
@@ -12,18 +13,21 @@ interface Props {
 
 export default async function OrdersPage({ searchParams }: Props) {
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
-  const session = await auth();
 
-  const response = await getOrdersByUser({ page }, session!.user.id);
-  const orders = response.value?.data ?? [];
+  const response = await getOrdersByUser({ page });
+  // A session whose user no longer exists (e.g. after `yarn seed`) passes the
+  // middleware, which only reads the JWT, but fails the action.
+  if (!response.ok) redirect("/auth/login");
+  const { data: orders, total } = response.value!;
+  const t = await getTranslations("orders");
 
   return (
     <>
-      <Title title="Orders" />
+      <Title title={t("title")} />
 
       <OrdersTable orders={orders} isAdmin={false} />
 
-      <Pagination totalPages={response.value!.total} />
+      <Pagination totalPages={total} />
     </>
   );
 }

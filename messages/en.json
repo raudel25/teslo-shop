@@ -1,0 +1,272 @@
+{
+  "home": {
+    "title": "Store",
+    "subtitle": "All products"
+  },
+  "product": {
+    "notFound": "Product not found",
+    "description": "Description",
+    "soldOut": "Sold out",
+    "onlyLeft": "Only {count} left",
+    "inStock": "{count} in stock",
+    "addToCart": "Add to cart",
+    "availableSizes": "Available sizes"
+  },
+  "cart": {
+    "title": "Cart",
+    "addMore": "Add more articles",
+    "continueShopping": "Continue shopping",
+    "checkout": "Checkout",
+    "remove": "Remove",
+    "empty": "Your cart is empty",
+    "comeBack": "Come back"
+  },
+  "orderSummary": {
+    "title": "Order summary",
+    "products": "Products",
+    "articles": "{count, plural, one {# article} other {# articles}}",
+    "subtotal": "Subtotal",
+    "taxes": "Taxes ({percent}%)",
+    "total": "Total:",
+    "lineSubtotal": "Subtotal: {amount}"
+  },
+  "address": {
+    "delivery": "Delivery address",
+    "postalCodeShort": "PC {code}",
+    "address": "Address",
+    "firstName": "Name",
+    "lastName": "Last name",
+    "address2": "Address 2 (optional)",
+    "postalCode": "Postal code",
+    "city": "City",
+    "country": "Country",
+    "phone": "Phone",
+    "remember": "Remember address?",
+    "select": "[ Select ]",
+    "next": "Next"
+  },
+  "checkout": {
+    "title": "Checkout order",
+    "addMore": "Add more articles",
+    "editCart": "Edit cart",
+    "submit": "Submit order"
+  },
+  "orders": {
+    "title": "Orders",
+    "allTitle": "All orders",
+    "order": "Order #{number}",
+    "id": "#ID",
+    "fullName": "Full name",
+    "status": "Status",
+    "options": "Options",
+    "see": "See order"
+  },
+  "orderStatus": {
+    "pending": "Awaiting payment",
+    "paid": "Paid",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded",
+    "history": "History",
+    "reservedFor": "Your items are reserved for <b>{time}</b>. Pay before then to keep them.",
+    "confirmingPayment": "Confirming your payment…",
+    "paymentNotConfirmed": "We haven't received the confirmation of your payment yet. If you were charged, this order will be marked as paid in a few minutes; if not, reload the page to try again.",
+    "notes": {
+      "cancelled_by_customer": "Cancelled by the customer",
+      "cancelled_by_store": "Cancelled by the store",
+      "reservation_expired": "Reservation expired",
+      "refunded_by_store": "Refunded by the store",
+      "refunded_in_paypal": "Refunded in PayPal",
+      "late_payment_refunded": "Payment received after the cancellation, refunded"
+    }
+  },
+  "orderActions": {
+    "ship": "Mark as shipped",
+    "deliver": "Mark as delivered",
+    "cancel": "Cancel order",
+    "refund": "Refund",
+    "refundConfirm": "Return the full payment to the customer and the units to stock?"
+  },
+  "search": {
+    "title": "Search",
+    "subtitle": "Find what you need",
+    "placeholder": "Search",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "category": "Category",
+    "all": "All",
+    "size": "Size in stock",
+    "any": "Any",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "sort": "Sort by",
+    "sorts": {
+      "relevance": "Relevance",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low"
+    },
+    "inStock": "In stock only",
+    "apply": "Apply",
+    "clear": "Clear"
+  },
+  "nav": {
+    "menu": "Menu",
+    "search": "Search",
+    "profile": "Profile",
+    "orders": "Orders",
+    "logout": "Logout",
+    "login": "Login",
+    "products": "Products",
+    "categories": "Categories",
+    "users": "Users",
+    "dashboard": "Dashboard",
+    "darkMode": "Switch to dark mode",
+    "lightMode": "Switch to light mode",
+    "language": "Change language",
+    "pagination": "Pagination"
+  },
+  "notFound": {
+    "title": "Woops! We are very sorry.",
+    "comeBack": "You can go back to",
+    "home": "home"
+  },
+  "common": {
+    "success": "Success",
+    "error": "Error",
+    "close": "Close"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "newAccount": "New account",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "invalidCredentials": "Invalid credentials",
+    "or": "or"
+  },
+  "admin": {
+    "products": {
+      "title": "Products",
+      "new": "New product",
+      "edit": "Edit product",
+      "image": "Image",
+      "name": "Title",
+      "price": "Price",
+      "category": "Category",
+      "stockBySize": "Stock by size"
+    },
+    "categories": {
+      "title": "Categories",
+      "new": "New category",
+      "edit": "Edit category",
+      "name": "Title",
+      "subtitle": "Subtitle",
+      "label": "Label",
+      "type": "Type",
+      "main": "Main",
+      "secondary": "Secondary"
+    },
+    "users": {
+      "title": "Users",
+      "email": "Email",
+      "fullName": "Full name",
+      "role": "Role",
+      "admin": "Admin",
+      "user": "User"
+    },
+    "productForm": {
+      "title": "Title",
+      "slug": "Slug",
+      "description": "Description",
+      "price": "Price",
+      "category": "Category",
+      "select": "[ Select ]",
+      "save": "Save",
+      "sizesAndStock": "Sizes and stock",
+      "stockFor": "Stock for size {size}",
+      "images": "Images",
+      "delete": "Delete",
+      "saved": "Product successfully updated"
+    },
+    "categoryForm": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "main": "Main",
+      "slug": "Slug",
+      "label": "Label",
+      "save": "Save",
+      "saved": "Category successfully updated"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "range": "Period",
+      "lastDays": "Last {days} days",
+      "revenue": "Revenue",
+      "paidOrders": "Paid orders",
+      "averageOrder": "Average order",
+      "abandonment": "Abandoned orders",
+      "vsPrevious": "{change} vs previous period",
+      "revenueByDay": "Revenue by day",
+      "revenueChart": "Revenue by day",
+      "ordersCount": "{count, plural, one {# order} other {# orders}}",
+      "showTable": "Show as table",
+      "date": "Date",
+      "orders": "Orders",
+      "funnel": "Order funnel",
+      "funnelHelp": "Orders created in the period, by how far they got",
+      "funnelCreated": "Created",
+      "funnelPaid": "Paid",
+      "funnelShipped": "Shipped",
+      "funnelDelivered": "Delivered",
+      "topProducts": "Best sellers",
+      "noSales": "No sales in this period",
+      "product": "Product",
+      "units": "Units",
+      "lowStock": "Low stock",
+      "noLowStock": "Every size has stock",
+      "size": "Size",
+      "stock": "Stock",
+      "soldOut": "Sold out"
+    }
+  },
+  "errors": {
+    "unauthorized": "Unauthorized",
+    "invalidStatus": "Invalid status",
+    "orderNotFound": "Not found order",
+    "onlyUnpaidCancel": "Only unpaid orders can be cancelled",
+    "invalidAddress": "Invalid address",
+    "invalidProducts": "Invalid products",
+    "productNotFound": "Not found product",
+    "categoryNotFound": "Not found category",
+    "invalidFormData": "Invalid form data",
+    "categorySlugTaken": "There is a category with the same slug",
+    "invalidForm": "Invalid form",
+    "productSlugTaken": "There is a product with the same slug",
+    "imageNotFound": "Not found image",
+    "uploadFailed": "An error occurred while uploading the images",
+    "alreadyPaid": "The order is already paid",
+    "paypalCreateFailed": "Cant not create the PayPal order",
+    "cantBePaid": "This order can no longer be paid",
+    "paymentFailed": "The payment couldn't be completed",
+    "paymentMismatch": "The payment does not match the order",
+    "notRefundable": "Only paid orders that weren't shipped can be refunded",
+    "refundFailed": "PayPal couldn't refund the payment, try again later",
+    "cantChangeOwnRole": "Cannot change the role of the current user",
+    "addressNotFound": "Not found address",
+    "invalidData": "Invalid data",
+    "userExists": "The user already exists",
+    "cantMarkAs": "The order can't be marked as {status}",
+    "sizeNotAvailable": "Size {size} not available for {product}",
+    "notEnoughStock": "Not enough stock for {product} ({size})",
+    "tooManyImages": "You can upload up to {max} images at once",
+    "imageType": "{name}: only JPEG, PNG, WebP and AVIF images are allowed",
+    "imageSize": "{name}: images can't be larger than 5 MB",
+    "reservationExpired": "Your reservation expired, so nothing was charged. Please place the order again",
+    "generic": "Something went wrong, please try again"
+  },
+  "meta": {
+    "home": "Home",
+    "description": "A clothing store with stock per size, reservations and PayPal payments"
+  }
+}

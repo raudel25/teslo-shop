@@ -17,8 +17,10 @@ import {
   IoPersonOutline,
   IoSearchOutline,
   IoShirtOutline,
+  IoStatsChartOutline,
   IoTicketOutline,
 } from "react-icons/io5";
+import { useTranslations } from "next-intl";
 
 interface MenuItem {
   link?: string;
@@ -38,6 +40,7 @@ export const Sidebar = ({ categories }: Props) => {
   const searchParams = useSearchParams();
   const [search, setSearch] = useState<string>("");
   const router = useRouter();
+  const t = useTranslations("nav");
 
   useEffect(() => {
     update().then((currentSession) => setSession(currentSession));
@@ -59,7 +62,7 @@ export const Sidebar = ({ categories }: Props) => {
           closeSideMenu();
           item.onClick!();
         }}
-        className="flex items-center mt-3 p-2 hover:bg-gray-100 rounded transition-all"
+        className="flex items-center mt-3 p-2 hover:bg-muted rounded transition-all"
       >
         {item.icon}
         <span className="ml-3 text-sm">{item.text}</span>
@@ -68,7 +71,7 @@ export const Sidebar = ({ categories }: Props) => {
       <Link
         key={idx}
         href={item.link!}
-        className="flex items-center mt-3 p-2 hover:bg-gray-100 rounded transition-all"
+        className="flex items-center mt-3 p-2 hover:bg-muted rounded transition-all"
         onClick={() => closeSideMenu()}
       >
         {item.icon}
@@ -91,7 +94,7 @@ export const Sidebar = ({ categories }: Props) => {
 
       <nav
         className={clsx(
-          "fixed p-5 top-0 right-0 h-screen w-[400px] bg-white z-20 shadow-2xl transform transition-all duration-300",
+          "fixed p-5 top-0 right-0 h-screen w-[400px] bg-surface z-20 shadow-2xl transform transition-all duration-300",
           {
             "translate-x-full": !isSideMenu,
           }
@@ -113,8 +116,8 @@ export const Sidebar = ({ categories }: Props) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             type="text"
-            placeholder="Search"
-            className="w-full bg-gray-50 rounded pl-10 py-1 pr-10 border-b-2 text-sm border-gray-200 focus:outline-none focus:border-blue-500"
+            placeholder={t("search")}
+            className="w-full bg-surface rounded pl-10 py-1 pr-10 border-b-2 text-sm border-border focus:outline-none focus:border-accent"
           />
         </div>
 
@@ -124,12 +127,12 @@ export const Sidebar = ({ categories }: Props) => {
               ? [
                   {
                     link: "/",
-                    text: "Profile",
+                    text: t("profile"),
                     icon: <IoPersonOutline size={20} />,
                   },
                   {
                     link: "/orders",
-                    text: "Orders",
+                    text: t("orders"),
                     icon: <IoTicketOutline size={20} />,
                   },
                 ]
@@ -139,45 +142,50 @@ export const Sidebar = ({ categories }: Props) => {
                   onClick: async () => {
                     await logout();
                   },
-                  text: "Logout",
+                  text: t("logout"),
                   icon: <IoLogOutOutline size={20} />,
                 }
               : {
                   link: "/auth/login",
-                  text: "Login",
+                  text: t("login"),
                   icon: <IoLogInOutline size={20} />,
                 },
           ].map(getMenuItem)}
         </div>
         {session?.user?.role === "admin" && (
           <>
-            <div className="w-full h-px bg-gray-200 my-10" />
+            <div className="w-full h-px bg-muted my-10" />
 
             {[
               {
+                link: "/admin",
+                text: t("dashboard"),
+                icon: <IoStatsChartOutline size={20} />,
+              },
+              {
                 link: "/admin/products",
-                text: "Products",
+                text: t("products"),
                 icon: <IoShirtOutline size={20} />,
               },
               {
                 link: "/admin/orders",
-                text: "Orders",
+                text: t("orders"),
                 icon: <IoTicketOutline size={20} />,
               },
               {
                 link: "/admin/categories",
-                text: "Categories",
+                text: t("categories"),
                 icon: <IoGiftOutline size={20} />,
               },
               {
                 link: "/admin/users",
-                text: "Users",
+                text: t("users"),
                 icon: <IoPeopleOutline size={20} />,
               },
             ].map(getMenuItem)}
           </>
         )}
-        <div className="w-full h-px bg-gray-200 my-10" />
+        <div className="w-full h-px bg-muted my-10" />
 
         <div className="grid grid-cols-3">
           {categories
@@ -185,7 +193,7 @@ export const Sidebar = ({ categories }: Props) => {
             .map((c, idx) => (
               <Link
                 key={idx}
-                className="m-2 p-2 rounded-md transition-all hover:bg-gray-100 text-center"
+                className="m-2 p-2 rounded-md transition-all hover:bg-muted text-center"
                 href={`/category/${c.slug}`}
                 onClick={() => closeSideMenu()}
               >

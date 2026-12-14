@@ -3,28 +3,41 @@
 @tailwind utilities;
 
 :root {
-  --primary: #274494;
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  /* RGB channels, so Tailwind can add opacity (tailwind.config.ts) */
+  --background: 241 243 245;
+  --surface: 255 255 255;
+  --muted: 229 231 235;
+  --muted-hover: 209 213 219;
+  --foreground: 17 24 39;
+  --muted-foreground: 75 85 99;
+  --border: 209 213 219;
+  --accent: 37 99 235;
+  --accent-hover: 30 64 175;
+  --danger: 220 38 38;
+  --success: 21 128 61;
+  --warning: 180 83 9;
+  color-scheme: light;
 }
-/* 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-} */
+
+.dark {
+  --background: 9 9 11;
+  --surface: 24 24 27;
+  --muted: 39 39 42;
+  --muted-hover: 63 63 70;
+  --foreground: 244 244 245;
+  --muted-foreground: 161 161 170;
+  --border: 63 63 70;
+  --accent: 59 130 246;
+  --accent-hover: 96 165 250;
+  --danger: 248 113 113;
+  --success: 74 222 128;
+  --warning: 251 191 36;
+  /* Native controls (inputs, scrollbars) follow the theme too */
+  color-scheme: dark;
+}
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-start-rgb))
-    )
-    rgb(var(--background-end-rgb));
+  @apply bg-background text-foreground;
 }
 
 @keyframes fadeIn {
@@ -56,17 +69,26 @@ body {
 }
 
 .btn-primary {
-  @apply bg-blue-600 hover:bg-blue-800 text-white py-2 px-4 rounded transition-all;
+  @apply bg-accent hover:bg-accent-hover text-white py-2 px-4 rounded transition-all;
 }
 
 .btn-secondary {
-  @apply bg-gray-200 hover:bg-gray-300 text-black py-2 px-4 rounded transition-all;
+  @apply bg-muted hover:bg-muted-hover text-foreground py-2 px-4 rounded transition-all;
 }
 
 .btn-disabled {
-  @apply bg-gray-600 text-white py-2 px-4 rounded transition-all;
+  @apply bg-muted-foreground text-white py-2 px-4 rounded transition-all;
 }
 
 .btn-danger {
-  @apply bg-red-500 hover:bg-red-700 text-white py-2 px-4 transition-all;
+  @apply bg-danger hover:bg-danger/90 text-white py-2 px-4 transition-all;
+}
+
+/* Select with its own arrow: the native one sits against the right edge and
+   ignores the padding. Use with the usual p-2 border rounded-md bg-*. */
+.select {
+  @apply appearance-none pr-9 bg-no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b7280' stroke-width='1.5'%3E%3Cpath d='M6 8l4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-size: 1.25rem;
 }

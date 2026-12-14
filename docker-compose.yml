@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: teslo_shop
+      POSTGRES_PASSWORD: teslo_shop
+      POSTGRES_DB: teslo_shop
+    ports:
+      # Override with DB_PORT=5433 if 5432 is already in use.
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "teslo_shop"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:

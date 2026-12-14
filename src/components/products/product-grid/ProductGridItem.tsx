@@ -2,9 +2,9 @@
 
 import { ProductImage } from "@/components";
 import { Product } from "@/interfaces";
-import { currencyFormat } from "@/utils";
 import Link from "next/link";
 import { useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 
 interface Props {
   product: Product;
@@ -12,6 +12,9 @@ interface Props {
 
 export const ProductGridItem = ({ product }: Props) => {
   const [displayImage, setDisplayImage] = useState(product.images.at(0)?.url);
+  const soldOut = product.variants.every((v) => v.stock === 0);
+  const t = useTranslations("product");
+  const format = useFormatter();
 
   return (
     <div className="rounded-md overflow-hidden fade-in">
@@ -27,10 +30,13 @@ export const ProductGridItem = ({ product }: Props) => {
         />
       </Link>
       <div className="p-4 flex flex-col">
-        <Link href={`/product/${product.slug}`} className="hover:text-blue-600">
+        <Link href={`/product/${product.slug}`} className="hover:text-accent">
           {product.title}
         </Link>
-        <span className="font-bold">{currencyFormat(product.price)}</span>
+        <span className="font-bold">{format.number(product.price, "currency")}</span>
+        {soldOut && (
+          <span className="text-sm font-bold text-danger">{t("soldOut")}</span>
+        )}
       </div>
     </div>
   );

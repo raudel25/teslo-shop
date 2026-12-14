@@ -1,7 +1,8 @@
 "use client";
 
 import { useForm } from "react-hook-form";
-import { Category, Product } from "@/interfaces";
+import { Category, Product, Size } from "@/interfaces";
+import { SIZES } from "@/conf/sizes";
 import clsx from "clsx";
 import { Modal, ProductImage, Spinner } from "@/components";
 import {
@@ -10,21 +11,21 @@ import {
 } from "@/actions/product/createOrUpdateProduct";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 interface Props {
   product: Partial<Product>;
   categories: Category[];
 }
 
-const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
-
 interface FormInputs {
   title: string;
   slug: string;
   description: string;
   price: number;
-  inStock: number;
-  sizes: string[];
+  // Sizes the product is offered in, and the stock of each one.
+  sizes: Size[];
+  stock: Partial<Record<Size, number>>;
   categoryId: string;
 
   images?: FileList;
@@ -32,6 +33,7 @@ interface FormInputs {
 
 export const ProductForm = ({ product, categories }: Props) => {
   const router = useRouter();
+  const t = useTranslations("admin.productForm");
 
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<{
@@ -50,7 +52,10 @@ export const ProductForm = ({ product, categories }: Props) => {
   } = useForm<FormInputs>({
     defaultValues: {
       ...product,
-      sizes: product.sizes ?? [],
+      sizes: product.variants?.map((v) => v.size) ?? [],
+      stock: Object.fromEntries(
+        product.variants?.map((v) => [v.size, v.stock]) ?? []
+      ),
 
       images: undefined,
     },
@@ -58,7 +63,7 @@ export const ProductForm = ({ product, categories }: Props) => {
 
   watch("sizes");
 
-  const onSizeChanged = (size: string) => {
+  const onSizeChanged = (size: Size) => {
     const sizes = new Set(getValues("sizes"));
     sizes.has(size) ? sizes.delete(size) : sizes.add(size);
     setValue("sizes", Array.from(sizes));
@@ -77,8 +82,14 @@ export const ProductForm = ({ product, categories }: Props) => {
     formData.append("slug", productToSave.slug);
     formData.append("description", productToSave.description);
     formData.append("price", productToSave.price.toString());
-    formData.append("inStock", productToSave.inStock.toString());
-    formData.append("sizes", productToSave.sizes.toString());
+    formData.append(
+      "variants",
+      JSON.stringify(
+        SIZES.filter((size) => productToSave.sizes.includes(size)).map(
+          (size) => ({ size, stock: Number(productToSave.stock[size] ?? 0) })
+        )
+      )
+    );
     formData.append("categoryId", productToSave.categoryId);
 
     if (images) {
@@ -99,7 +110,7 @@ export const ProductForm = ({ product, categories }: Props) => {
     setValue("images", undefined);
     setMessage({
       ok: true,
-      message: "Product successfully updated",
+      message: t("saved"),
       action: () => router.replace(`/admin/product/${value?.slug}`),
     });
   };
@@ -120,53 +131,53 @@ export const ProductForm = ({ product, categories }: Props) => {
       )}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid px-5 mb-16 grid-cols-1 sm:px-0 sm:grid-cols-2 gap-3"
+        className="grid mb-16 grid-cols-1 sm:grid-cols-2 gap-3"
       >
         {/* Textos */}
         <div className="w-full">
           <div className="flex flex-col mb-2">
-            <span>Title</span>
+            <span>{t("title")}</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("title", { required: true })}
             />
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Slug</span>
+            <span>{t("slug")}</span>
             <input
               type="text"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("slug", { required: true })}
             />
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Description</span>
+            <span>{t("description")}</span>
             <textarea
               rows={5}
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("description", { required: true })}
             ></textarea>
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Price</span>
+            <span>{t("price")}</span>
             <input
               type="number"
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted"
               {...register("price", { required: true, min: 0 })}
             />
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Category</span>
+            <span>{t("category")}</span>
             <select
-              className="p-2 border rounded-md bg-gray-200"
+              className="p-2 border rounded-md bg-muted select"
               {...register("categoryId", { required: true })}
             >
-              <option value="">[Seleccione]</option>
+              <option value="">{t("select")}</option>
               {categories.map((c, idx) => (
                 <option value={c.id} key={idx}>
                   {c.label}
@@ -175,50 +186,55 @@ export const ProductForm = ({ product, categories }: Props) => {
             </select>
           </div>
 
-          <button className="btn-primary w-full">Save</button>
+          <button className="btn-primary w-full">{t("save")}</button>
         </div>
 
         {/* Selector de tallas y fotos */}
         <div className="w-full">
-          <div className="flex flex-col mb-2">
-            <span>In stock</span>
-            <input
-              type="number"
-              className="p-2 border rounded-md bg-gray-200"
-              {...register("inStock", { required: true, min: 0 })}
-            />
-          </div>
-
-          {/* As checkboxes */}
+          {/* Select a size to offer it, then set its stock */}
           <div className="flex flex-col">
-            <span>Sizes</span>
-            <div className="flex flex-wrap">
-              {sizes.map((size) => (
-                // bg-blue-500 text-white <--- si está seleccionado
-                <div
-                  key={size}
-                  onClick={() => onSizeChanged(size)}
-                  className={clsx(
-                    "p-2 border cursor-pointer rounded-md mr-2 mb-2 w-14 transition-all text-center",
-                    {
-                      "bg-blue-500 text-white":
-                        getValues("sizes").includes(size),
-                    }
-                  )}
-                >
-                  <span>{size}</span>
-                </div>
-              ))}
+            <span>{t("sizesAndStock")}</span>
+            <div className="grid grid-cols-2 gap-2 mt-1 mb-2">
+              {SIZES.map((size) => {
+                const offered = getValues("sizes").includes(size);
+                return (
+                  <div key={size} className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSizeChanged(size)}
+                      className={clsx(
+                        "p-2 border rounded-md w-14 transition-all text-center",
+                        { "bg-accent text-white": offered }
+                      )}
+                    >
+                      {size}
+                    </button>
+                    {offered && (
+                      <input
+                        type="number"
+                        min={0}
+                        aria-label={t("stockFor", { size })}
+                        className="p-2 border rounded-md bg-muted w-24"
+                        {...register(`stock.${size}`, {
+                          required: true,
+                          min: 0,
+                          valueAsNumber: true,
+                        })}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div className="flex flex-col mb-2">
-              <span>Images</span>
+              <span>{t("images")}</span>
               <input
                 type="file"
                 {...register("images")}
                 multiple
-                className="p-2 border rounded-md bg-gray-200"
-                accept="image/png, image/jpeg, image/avif"
+                className="p-2 border rounded-md bg-muted"
+                accept="image/png, image/jpeg, image/webp, image/avif"
               />
             </div>
 
@@ -238,7 +254,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                     onClick={() => deleteProductImage(image.id)}
                     className="btn-danger w-full rounded-b-xl"
                   >
-                    Delete
+                    {t("delete")}
                   </button>
                 </div>
               ))}

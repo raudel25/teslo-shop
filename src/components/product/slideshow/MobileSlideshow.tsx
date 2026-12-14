@@ -21,7 +21,7 @@ export const MobileSlideshow = ({ images, className, title }: Props) => {
   return (
     <div className={className}>
       <Swiper
-        style={{ width: "100vw", height: "500px" }}
+        style={{ width: "100%", height: "500px" }}
         autoplay={{ delay: 2500 }}
         pagination
         modules={[FreeMode, Autoplay, Pagination]}

@@ -1,13 +1,18 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import type { Address, ApiResponse } from "@/interfaces";
+import { getSessionUser } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 
 export async function setAddress(
-  address: Address,
-  userId: string
+  address: Address
 ): Promise<ApiResponse<Address>> {
-  const newAddress = await createOrReplaceAddress(address, userId);
+  const t = await getTranslations("errors");
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: t("unauthorized") };
+
+  const newAddress = await createOrReplaceAddress(address, user.id);
 
   return {
     ok: true,

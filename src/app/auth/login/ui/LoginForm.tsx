@@ -8,10 +8,12 @@ import { IoInformationOutline } from "react-icons/io5";
 import clsx from "clsx";
 import { authenticate } from "@/actions/auth/login";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export const LoginForm = () => {
   const [state, dispatch] = useFormState(authenticate, undefined);
   const params = useSearchParams();
+  const t = useTranslations("auth");
 
   useEffect(() => {
     if (state === "Success") {
@@ -21,16 +23,18 @@ export const LoginForm = () => {
 
   return (
     <form action={dispatch} className="flex flex-col">
-      <label htmlFor="email">Email</label>
+      <label htmlFor="email">{t("email")}</label>
       <input
-        className="px-5 py-2 border bg-gray-200 rounded mb-5"
+        className="px-5 py-2 border bg-muted rounded mb-5"
+        id="email"
         type="email"
         name="email"
       />
 
-      <label htmlFor="email">Password</label>
+      <label htmlFor="password">{t("password")}</label>
       <input
-        className="px-5 py-2 border bg-gray-200 rounded mb-5"
+        className="px-5 py-2 border bg-muted rounded mb-5"
+        id="password"
         type="password"
         name="password"
       />
@@ -42,21 +46,21 @@ export const LoginForm = () => {
       >
         {state === "Invalid credentials" && (
           <div className="flex flex-row mb-2">
-            <IoInformationOutline className="h-5 w-5 text-red-500" />
-            <p className="text-sm text-red-500">Invalid credentials</p>
+            <IoInformationOutline className="h-5 w-5 text-danger" />
+            <p className="text-sm text-danger">{t("invalidCredentials")}</p>
           </div>
         )}
       </div>
 
       <LoginButton />
       <div className="flex items-center my-5">
-        <div className="flex-1 border-t border-gray-500"></div>
-        <div className="px-2 text-gray-800">O</div>
-        <div className="flex-1 border-t border-gray-500"></div>
+        <div className="flex-1 border-t border-border"></div>
+        <div className="px-2 text-foreground">{t("or")}</div>
+        <div className="flex-1 border-t border-border"></div>
       </div>
 
       <Link href="/auth/register" className="btn-secondary text-center">
-        Register
+        {t("register")}
       </Link>
     </form>
   );
@@ -64,6 +68,7 @@ export const LoginForm = () => {
 
 function LoginButton() {
   const { pending } = useFormStatus();
+  const t = useTranslations("auth");
 
   return (
     <button
@@ -74,7 +79,7 @@ function LoginButton() {
       })}
       disabled={pending}
     >
-      Login
+      {t("login")}
     </button>
   );
 }

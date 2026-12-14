@@ -5,7 +5,10 @@ export interface PaginatedRequest {
 
 export interface PaginatedResponse<T> {
   current: number;
+  // Number of pages.
   total: number;
+  // Number of items in every page, when known.
+  count?: number;
   data: T[];
 }
 

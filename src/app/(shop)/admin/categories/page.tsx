@@ -4,48 +4,50 @@ import { getCategories } from "@/actions/category/getCategory";
 import { Title } from "@/components";
 
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function AdminCategoriesPage() {
   const response = await getCategories();
+  const t = await getTranslations("admin.categories");
   const categories = response.value ?? [];
 
   return (
     <>
-      <Title title="Categories maintenance" />
+      <Title title={t("title")} />
 
       <div className="flex justify-end mb-5">
         <Link href="/admin/category/new" className="btn-primary">
-          New category
+          {t("new")}
         </Link>
       </div>
 
       <div className="mb-10">
         <table className="min-w-full">
-          <thead className="bg-gray-200 border-b">
+          <thead className="bg-muted border-b">
             <tr>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Title
+                {t("name")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Subtitle
+                {t("subtitle")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Label
+                {t("label")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Type
+                {t("type")}
               </th>
             </tr>
           </thead>
@@ -53,9 +55,9 @@ export default async function AdminCategoriesPage() {
             {categories.map((category) => (
               <tr
                 key={category.id}
-                className="bg-white border-b transition duration-300 ease-in-out hover:bg-gray-100"
+                className="bg-surface border-b transition duration-300 ease-in-out hover:bg-muted"
               >
-                <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                   <Link
                     href={`/admin/category/${category.slug}`}
                     className="hover:underline"
@@ -63,16 +65,16 @@ export default async function AdminCategoriesPage() {
                     {category.title}
                   </Link>
                 </td>
-                <td className="text-sm font-light  text-gray-900 px-6 py-4 whitespace-nowrap">
+                <td className="text-sm font-light  text-foreground px-6 py-4 whitespace-nowrap">
                   {category.subTitle ?? "-"}
                 </td>
 
-                <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                   {category.label}
                 </td>
 
-                <td className="text-sm text-gray-900 font-bold px-6 py-4 whitespace-nowrap">
-                  {category.isMain ? "Main" : "Secondary"}
+                <td className="text-sm text-foreground font-bold px-6 py-4 whitespace-nowrap">
+                  {category.isMain ? t("main") : t("secondary")}
                 </td>
               </tr>
             ))}

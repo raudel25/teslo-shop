@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ProductForm } from "./ui/ProductForm";
 import { getProductBySlug } from "@/actions/product/getProduct";
 import { getCategories } from "@/actions/category/getCategory";
+import { getTranslations } from "next-intl/server";
 
 interface Props {
   params: {
@@ -20,7 +21,8 @@ export default async function AdminProductPage({ params }: Props) {
     redirect("/admin/products");
   }
 
-  const title = slug === "new" ? "New product" : "Edit product";
+  const t = await getTranslations("admin.products");
+  const title = slug === "new" ? t("new") : t("edit");
 
   return (
     <>

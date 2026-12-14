@@ -3,8 +3,8 @@
 import { changeUserRole } from "@/actions/users/updateUser";
 import { Modal, Spinner } from "@/components";
 import type { User } from "@/interfaces";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   users: User[];
@@ -12,12 +12,12 @@ interface Props {
 
 export const UsersTable = ({ users }: Props) => {
   const [loading, setLoading] = useState<boolean>(false);
+  const t = useTranslations("admin.users");
   const [message, setMessage] = useState<{ ok: boolean; message: string }>();
-  const { data } = useSession();
 
   const handleChange = async (user: User, value: string) => {
     setLoading(true);
-    const response = await changeUserRole(data!.user.id, user.id, value);
+    const response = await changeUserRole(user.id, value);
     setLoading(false);
 
     if (!response.ok) setMessage({ ok: false, message: response.message! });
@@ -35,25 +35,25 @@ export const UsersTable = ({ users }: Props) => {
         />
       )}
       <table className="min-w-full">
-        <thead className="bg-gray-200 border-b">
+        <thead className="bg-muted border-b">
           <tr>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Email
+              {t("email")}
             </th>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Nombre completo
+              {t("fullName")}
             </th>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Role
+              {t("role")}
             </th>
           </tr>
         </thead>
@@ -61,22 +61,22 @@ export const UsersTable = ({ users }: Props) => {
           {users.map((user) => (
             <tr
               key={user.id}
-              className="bg-white border-b transition duration-300 ease-in-out hover:bg-gray-100"
+              className="bg-surface border-b transition duration-300 ease-in-out hover:bg-muted"
             >
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                 {user.email}
               </td>
-              <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+              <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                 {user.name}
               </td>
-              <td className="flex items-center text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+              <td className="flex items-center text-sm  text-foreground font-light px-6 py-4 whitespace-nowrap">
                 <select
                   value={user.role}
                   onChange={(e) => handleChange(user, e.target.value)}
-                  className="text-sm w-full p-2 text-gray-900"
+                  className="text-sm w-full p-2 text-foreground select"
                 >
-                  <option value="admin">Admin</option>
-                  <option value="user">User</option>
+                  <option value="admin">{t("admin")}</option>
+                  <option value="user">{t("user")}</option>
                 </select>
               </td>
             </tr>

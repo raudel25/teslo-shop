@@ -2,9 +2,11 @@ export const revalidate = 0;
 
 import { getPaginatedProducts } from "@/actions/product/getProduct";
 import { Pagination, ProductImage, Title } from "@/components";
-import { currencyFormat, isNumber } from "@/utils";
+import { isNumber } from "@/utils";
 
+import clsx from "clsx";
 import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 interface Props {
   searchParams: {
@@ -16,57 +18,55 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
   const response = await getPaginatedProducts({ page }, {});
+  const [t, format] = await Promise.all([
+    getTranslations("admin.products"),
+    getFormatter(),
+  ]);
   const products = response.value?.data ?? [];
 
   return (
     <>
-      <Title title="Products maintenance" />
+      <Title title={t("title")} />
 
       <div className="flex justify-end mb-5">
         <Link href="/admin/product/new" className="btn-primary">
-          New product
+          {t("new")}
         </Link>
       </div>
 
       <div className="mb-10">
         <table className="min-w-full">
-          <thead className="bg-gray-200 border-b">
+          <thead className="bg-muted border-b">
             <tr>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Image
+                {t("image")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Title
+                {t("name")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Price
+                {t("price")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Category
+                {t("category")}
               </th>
               <th
                 scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                In Stock
-              </th>
-              <th
-                scope="col"
-                className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
-              >
-                Sizes
+                {t("stockBySize")}
               </th>
             </tr>
           </thead>
@@ -74,9 +74,9 @@ export default async function AdminProductsPage({ searchParams }: Props) {
             {products.map((product) => (
               <tr
                 key={product.id}
-                className="bg-white border-b transition duration-300 ease-in-out hover:bg-gray-100"
+                className="bg-surface border-b transition duration-300 ease-in-out hover:bg-muted"
               >
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                   <Link href={`/product/${product.slug}`}>
                     <ProductImage
                       src={product.images.at(0)?.url}
@@ -87,7 +87,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     />
                   </Link>
                 </td>
-                <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                   <Link
                     href={`/admin/product/${product.slug}`}
                     className="hover:underline"
@@ -95,20 +95,23 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     {product.title}
                   </Link>
                 </td>
-                <td className="text-sm font-bold  text-gray-900 px-6 py-4 whitespace-nowrap">
-                  {currencyFormat(product.price)}
+                <td className="text-sm font-bold  text-foreground px-6 py-4 whitespace-nowrap">
+                  {format.number(product.price, "currency")}
                 </td>
 
-                <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                   {product.category}
                 </td>
 
-                <td className="text-sm text-gray-900 font-bold px-6 py-4 whitespace-nowrap">
-                  {product.inStock}
-                </td>
-
-                <td className="text-sm text-gray-900 font-bold px-6 py-4 whitespace-nowrap">
-                  {product.sizes.join(", ")}
+                <td className="text-sm text-foreground px-6 py-4 whitespace-nowrap">
+                  {product.variants.map(({ size, stock }) => (
+                    <span
+                      key={size}
+                      className={clsx("mr-3", { "text-danger": stock === 0 })}
+                    >
+                      {size} <b>{stock}</b>
+                    </span>
+                  ))}
                 </td>
               </tr>
             ))}

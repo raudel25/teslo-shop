@@ -6,10 +6,13 @@ import { cartStore } from "@/store";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 
 export const ProductsInCart = () => {
   const { products, updateProduct, removeProduct } = cartStore();
   const [firstLoad, setFirstLoad] = useState<boolean>(false);
+  const t = useTranslations("cart");
+  const format = useFormatter();
 
   const updateProductQuantity = (quantity: number, product: CartProduct) =>
     updateProduct({ ...product, quantity: quantity });
@@ -38,7 +41,7 @@ export const ProductsInCart = () => {
             >
               {p.size} - {p.title}
             </Link>
-            <p className="mb-1">${p.price}</p>
+            <p className="mb-1">{format.number(p.price, "currency")}</p>
             <QuantitySelector
               quantity={p.quantity}
               maxQuantity={p.inStock}
@@ -50,7 +53,7 @@ export const ProductsInCart = () => {
               className="mt-3 underline"
               onClick={() => removeProduct(p.id, p.size)}
             >
-              Remove
+              {t("remove")}
             </button>
           </div>
         </div>

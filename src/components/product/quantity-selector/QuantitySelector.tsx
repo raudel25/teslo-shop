@@ -13,17 +13,17 @@ export const QuantitySelector = ({
 }: Props) => {
   return (
     <div className="flex">
-      <button onClick={() => onChange(quantity - 1)} disabled={quantity === 1}>
+      <button onClick={() => onChange(quantity - 1)} disabled={quantity <= 1}>
         <IoRemoveCircleOutline size={20} />
       </button>
 
-      <span className="w-20 mx-3 px-5 bg-gray-100 text-center rounded">
+      <span className="w-20 mx-3 px-5 bg-muted text-center rounded">
         {quantity}
       </span>
 
       <button
         onClick={() => onChange(quantity + 1)}
-        disabled={quantity === maxQuantity}
+        disabled={quantity >= maxQuantity}
       >
         <IoAddCircleOutline size={20} />
       </button>

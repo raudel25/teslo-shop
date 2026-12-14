@@ -10,6 +10,7 @@ import type { Address, Country } from "@/interfaces";
 import { addressStore } from "@/store";
 import { setAddress as setAddressAction } from "@/actions/address/setAddress";
 import { deleteAddress } from "@/actions/address/deleteAddress";
+import { useTranslations } from "next-intl";
 
 type FormInputs = {
   firstName: string;
@@ -30,6 +31,7 @@ interface Props {
 
 export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
   const router = useRouter();
+  const t = useTranslations("address");
   const {
     handleSubmit,
     register,
@@ -42,7 +44,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
     },
   });
 
-  const { data: session } = useSession({
+  useSession({
     required: true,
   });
 
@@ -61,9 +63,9 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
     const { rememberAddress, ...restAddress } = data;
 
     if (rememberAddress) {
-      await setAddressAction(restAddress, session!.user.id);
+      await setAddressAction(restAddress);
     } else {
-      await deleteAddress(session!.user.id);
+      await deleteAddress();
     }
 
     router.push("/checkout");
@@ -75,66 +77,66 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       className="grid grid-cols-1 gap-2 sm:gap-5 sm:grid-cols-2"
     >
       <div className="flex flex-col mb-2">
-        <span>Name</span>
+        <span>{t("firstName")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("firstName", { required: true })}
         />
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Last name</span>
+        <span>{t("lastName")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("lastName", { required: true })}
         />
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Address</span>
+        <span>{t("address")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("address", { required: true })}
         />
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Address 2 (optional)</span>
+        <span>{t("address2")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("address2")}
         />
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Postal code</span>
+        <span>{t("postalCode")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("postalCode", { required: true })}
         />
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>City</span>
+        <span>{t("city")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("city", { required: true })}
         />
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Country</span>
+        <span>{t("country")}</span>
         <select
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted select"
           {...register("countryId", { required: true })}
         >
-          <option value="">[ Select ]</option>
+          <option value="">{t("select")}</option>
           {countries.map((country) => (
             <option key={country.id} value={country.id}>
               {country.name}
@@ -144,10 +146,10 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Phone</span>
+        <span>{t("phone")}</span>
         <input
           type="text"
-          className="p-2 border rounded-md bg-gray-200"
+          className="p-2 border rounded-md bg-muted"
           {...register("phone", { required: true })}
         />
       </div>
@@ -160,7 +162,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
           >
             <input
               type="checkbox"
-              className="border-gray-500 before:content[''] peer relative h-5 w-5 cursor-pointer appearance-none rounded-md border border-blue-gray-200 transition-all before:absolute before:top-2/4 before:left-2/4 before:block before:h-12 before:w-12 before:-translate-y-2/4 before:-translate-x-2/4 before:rounded-full before:bg-blue-gray-500 before:opacity-0 before:transition-opacity checked:border-blue-500 checked:bg-blue-500 checked:before:bg-blue-500 hover:before:opacity-10"
+              className="border-border before:content[''] peer relative h-5 w-5 cursor-pointer appearance-none rounded-md border transition-all before:absolute before:top-2/4 before:left-2/4 before:block before:h-12 before:w-12 before:-translate-y-2/4 before:-translate-x-2/4 before:rounded-full before:bg-muted-foreground before:opacity-0 before:transition-opacity checked:border-accent checked:bg-accent checked:before:bg-accent hover:before:opacity-10"
               id="checkbox"
               {...register("rememberAddress")}
             />
@@ -182,7 +184,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
             </div>
           </label>
 
-          <span>Remember address?</span>
+          <span>{t("remember")}</span>
         </div>
 
         <button
@@ -193,7 +195,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
             "btn-disabled": !isValid,
           })}
         >
-          Next
+          {t("next")}
         </button>
       </div>
     </form>

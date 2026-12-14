@@ -4,7 +4,10 @@ import { titleFont } from "@/conf/fonts";
 import { Category } from "@/interfaces";
 import { cartStore, uiStore } from "@/store";
 import Link from "next/link";
+import { ThemeToggle } from "../theme-toggle/ThemeToggle";
 import { IoCartOutline, IoSearchOutline } from "react-icons/io5";
+import { useTranslations } from "next-intl";
+import { LocaleSwitcher } from "../locale-switcher/LocaleSwitcher";
 
 interface Props {
   categories: Category[];
@@ -13,6 +16,7 @@ interface Props {
 export const TopMenu = ({ categories }: Props) => {
   const { openSideMenu } = uiStore();
   const { products } = cartStore();
+  const t = useTranslations("nav");
   const getTotalItems = () =>
     products.reduce((total, item) => total + item.quantity, 0);
 
@@ -31,7 +35,7 @@ export const TopMenu = ({ categories }: Props) => {
           .map((c, idx) => (
             <Link
               key={idx}
-              className="m-2 p-2 rounded-md transition-all hover:bg-gray-100"
+              className="m-2 p-2 rounded-md transition-all hover:bg-muted"
               href={`/category/${c.slug}`}
             >
               {c.label}
@@ -40,7 +44,10 @@ export const TopMenu = ({ categories }: Props) => {
       </div>
 
       <div className="flex items-center">
-        <Link href="/search" className="mx-2">
+        <LocaleSwitcher />
+        <ThemeToggle />
+
+        <Link href="/search" className="mx-2" aria-label={t("search")}>
           <IoSearchOutline className="w-5 h-5" />
         </Link>
 
@@ -50,7 +57,7 @@ export const TopMenu = ({ categories }: Props) => {
         >
           <div className="relative">
             {getTotalItems() !== 0 && (
-              <span className="absolute text-xs rounded-full px-1 font-bold -top-2 -right-2 bg-blue-700 text-white">
+              <span className="absolute text-xs rounded-full px-1 font-bold -top-2 -right-2 bg-accent text-white">
                 {getTotalItems()}
               </span>
             )}
@@ -58,10 +65,10 @@ export const TopMenu = ({ categories }: Props) => {
           </div>
         </Link>
         <button
-          className="p-2 m-2 rounded-md transition-all hover:bg-gray-100"
+          className="p-2 m-2 rounded-md transition-all hover:bg-muted"
           onClick={openSideMenu}
         >
-          Menu
+          {t("menu")}
         </button>
       </div>
     </nav>

@@ -1,6 +1,7 @@
 import { Order } from "@/interfaces";
 import Link from "next/link";
-import { IoCardOutline } from "react-icons/io5";
+import { OrderStatusBadge } from "../status/OrderStatusBadge";
+import { useTranslations } from "next-intl";
 
 interface Props {
   orders: Order[];
@@ -8,34 +9,36 @@ interface Props {
 }
 
 export const OrdersTable = ({ orders, isAdmin }: Props) => {
+  const t = useTranslations("orders");
+
   return (
     <div className="mb-10">
       <table className="min-w-full">
-        <thead className="bg-gray-200 border-b">
+        <thead className="bg-muted border-b">
           <tr>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              #ID
+              {t("id")}
             </th>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Full name
+              {t("fullName")}
             </th>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              State
+              {t("status")}
             </th>
             <th
               scope="col"
-              className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+              className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Options
+              {t("options")}
             </th>
           </tr>
         </thead>
@@ -43,29 +46,19 @@ export const OrdersTable = ({ orders, isAdmin }: Props) => {
           {orders.map((order) => (
             <tr
               key={order.id}
-              className="bg-white border-b transition duration-300 ease-in-out hover:bg-gray-100"
+              className="bg-surface border-b transition duration-300 ease-in-out hover:bg-muted"
             >
-              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                 {order.id.split("-").at(-1)}
               </td>
-              <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+              <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">
                 {order.deliveryAddress?.firstName}{" "}
                 {order.deliveryAddress?.lastName}
               </td>
-              <td className="flex items-center text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                {order.paidAt != null ? (
-                  <>
-                    <IoCardOutline className="text-green-800" />
-                    <span className="mx-2 text-green-800">Paid</span>
-                  </>
-                ) : (
-                  <>
-                    <IoCardOutline className="text-red-800" />
-                    <span className="mx-2 text-red-800">Not paid</span>
-                  </>
-                )}
+              <td className="flex items-center text-sm  text-foreground font-light px-6 py-4 whitespace-nowrap">
+                <OrderStatusBadge status={order.status} />
               </td>
-              <td className="text-sm text-gray-900 font-light px-6 ">
+              <td className="text-sm text-foreground font-light px-6 ">
                 <Link
                   href={
                     isAdmin
@@ -74,7 +67,7 @@ export const OrdersTable = ({ orders, isAdmin }: Props) => {
                   }
                   className="hover:underline"
                 >
-                  See order
+                  {t("see")}
                 </Link>
               </td>
             </tr>

@@ -14,7 +14,7 @@ export default async function ShopLayout({
       <Suspense fallback={<Spinner />}>
         <Sidebar categories={response.value ?? []} />
       </Suspense>
-      <div className="flex-grow overflow-y-auto px-0 sm:px-10">{children}</div>
+      <div className="flex-grow overflow-y-auto px-5 sm:px-10">{children}</div>
       <Footer />
     </main>
   );
