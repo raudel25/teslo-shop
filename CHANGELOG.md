@@ -61,6 +61,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The users and orders pages no longer crash when the session belongs to a
+  user that no longer exists: they send you to the login page instead.
 - An order can no longer sell more units than are in stock, also when
   several customers buy the last units at the same time.
 - Users who registered with uppercase letters in their email can log in.
