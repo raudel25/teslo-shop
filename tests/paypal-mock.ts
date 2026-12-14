@@ -10,7 +10,8 @@ interface CaptureOptions {
   status?: string;
 }
 
-// A PayPal order as returned by the capture endpoint.
+// A PayPal order as returned by the capture endpoint: the invoice id is on
+// the capture, not on the purchase unit.
 export const capturedOrder = ({
   invoiceId,
   value,
@@ -21,11 +22,15 @@ export const capturedOrder = ({
   status,
   purchase_units: [
     {
-      invoice_id: invoiceId,
-      amount: { currency_code: currency, value },
+      reference_id: "default",
       payments: {
         captures: [
-          { id: CAPTURE_ID, status, amount: { currency_code: currency, value } },
+          {
+            id: CAPTURE_ID,
+            status,
+            invoice_id: invoiceId,
+            amount: { currency_code: currency, value },
+          },
         ],
       },
     },

@@ -15,8 +15,9 @@ interface Props {
   orderId: string;
 }
 
-const POLL_INTERVAL_MS = 3_000;
-const POLL_TIMEOUT_MS = 60_000;
+const POLL_INTERVAL_MS = 5_000;
+// PayPal can take minutes to send the webhook, more so in the sandbox.
+const POLL_TIMEOUT_MS = 5 * 60_000;
 
 export const PayPalBtn = ({ orderId }: Props) => {
   const [{ isPending }] = usePayPalScriptReducer();
