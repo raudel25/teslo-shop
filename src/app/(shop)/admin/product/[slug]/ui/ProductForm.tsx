@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Category, Product, Size } from "@/interfaces";
 import { SIZES } from "@/conf/sizes";
 import clsx from "clsx";
@@ -48,7 +48,7 @@ export const ProductForm = ({ product, categories }: Props) => {
     formState: { isValid },
     getValues,
     setValue,
-    watch,
+    control,
   } = useForm<FormInputs>({
     defaultValues: {
       ...product,
@@ -61,7 +61,8 @@ export const ProductForm = ({ product, categories }: Props) => {
     },
   });
 
-  watch("sizes");
+  // Re-render when the offered sizes change.
+  useWatch({ control, name: "sizes" });
 
   const onSizeChanged = (size: Size) => {
     const sizes = new Set(getValues("sizes"));

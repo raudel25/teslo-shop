@@ -33,10 +33,10 @@ A full-stack clothing store built with the Next.js App Router: catalog with sear
 
 | | |
 | --- | --- |
-| Framework | Next.js 14 (App Router, Server Components, Server Actions) |
+| Framework | Next.js 16 (App Router, Server Components, Server Actions) |
 | Language | TypeScript (strict) |
 | Database | PostgreSQL + Prisma |
-| Auth | Auth.js (credentials, JWT sessions) |
+| Auth | Auth.js v5 beta (credentials, JWT sessions) |
 | Payments | PayPal Orders API |
 | Images | Cloudinary |
 | Validation | Zod |
@@ -75,7 +75,7 @@ prisma/            # Schema and migrations
 ## Engineering decisions
 
 ### Authorization lives in every server action
-Server actions can be called directly with any arguments, so hiding a button or protecting a route in the middleware is not enough. Every action gets the user from the session (`getSessionUser` / `getAdminUser` in [`src/lib/auth-guard.ts`](src/lib/auth-guard.ts)) and never accepts a user id from the client. Admin checks read the role from the database, so a demoted admin loses access immediately instead of when their JWT expires. Orders that belong to other users return the same "not found" as missing ones, so ids can't be probed.
+Server actions can be called directly with any arguments, so hiding a button or protecting a route in the proxy (middleware) is not enough. Every action gets the user from the session (`getSessionUser` / `getAdminUser` in [`src/lib/auth-guard.ts`](src/lib/auth-guard.ts)) and never accepts a user id from the client. Admin checks read the role from the database, so a demoted admin loses access immediately instead of when their JWT expires. Orders that belong to other users return the same "not found" as missing ones, so ids can't be probed.
 
 ### The server decides what is charged, and when
 The PayPal order is created on the server with the total computed from the prices stored in the order, so the client can't change the amount. The payment is also captured on the server: the browser only reports that the buyer approved it. A capture pays an order only if it is completed and matches the order's invoice id, currency and exact amount, and the order is found by the PayPal id stored when it was created, never by what PayPal reports.
@@ -190,7 +190,7 @@ Open http://localhost:3000 and log in with one of the seeded users:
 
 - End-to-end tests of the checkout with Playwright
 - Rate limiting on login and registration, and email verification
-- Upgrade to Next.js 15 and a stable Auth.js release
+- Move to the stable Auth.js v5 release when it is published
 
 ## Origin
 

@@ -6,13 +6,13 @@ import { getCategories } from "@/actions/category/getCategory";
 import { getTranslations } from "next-intl/server";
 
 interface Props {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export default async function AdminProductPage({ params }: Props) {
-  const { slug } = params;
+export default async function AdminProductPage(props: Props) {
+  const { slug } = await props.params;
 
   const responseProduct = await getProductBySlug(slug);
   const responseCategories = await getCategories();

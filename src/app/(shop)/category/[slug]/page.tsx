@@ -7,14 +7,15 @@ import { isNumber } from "@/utils";
 import { notFound, redirect } from "next/navigation";
 
 interface Props {
-  params: {
+  params: Promise<{
     slug: string;
-  };
-  searchParams: { page?: string };
+  }>;
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default async function CategoryPage({ params, searchParams }: Props) {
-  const { slug } = params;
+export default async function CategoryPage(props: Props) {
+  const { slug } = await props.params;
+  const searchParams = await props.searchParams;
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
   const responseCategory = await getCategoryBySlug(slug);

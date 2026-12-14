@@ -5,6 +5,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Upgraded to Next.js 16 and React 19, which fix known vulnerabilities of
+  Next.js 14, among them one that let requests skip the route protection.
+
 ## [0.2.1] - 2026-12-13
 
 ### Fixed

@@ -4,13 +4,21 @@ import { ProductImage, QuantitySelector } from "@/components";
 import { CartProduct } from "@/interfaces";
 import { cartStore } from "@/store";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useSyncExternalStore } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+
+const subscribe = () => () => {};
 
 export const ProductsInCart = () => {
   const { products, updateProduct, removeProduct } = cartStore();
-  const [firstLoad, setFirstLoad] = useState<boolean>(false);
+  // The cart is persisted in the browser: it's only known once mounted.
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
+  const router = useRouter();
   const t = useTranslations("cart");
   const format = useFormatter();
 
@@ -18,9 +26,8 @@ export const ProductsInCart = () => {
     updateProduct({ ...product, quantity: quantity });
 
   useEffect(() => {
-    if (products.length === 0 && firstLoad) redirect("/empty");
-    setFirstLoad(true);
-  }, [products, firstLoad]);
+    if (mounted && products.length === 0) router.replace("/empty");
+  }, [mounted, products, router]);
 
   return (
     <>

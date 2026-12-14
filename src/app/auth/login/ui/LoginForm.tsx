@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useActionState, useEffect } from "react";
 import Link from "next/link";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 
 import { IoInformationOutline } from "react-icons/io5";
 import clsx from "clsx";
@@ -11,7 +11,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 export const LoginForm = () => {
-  const [state, dispatch] = useFormState(authenticate, undefined);
+  const [state, dispatch] = useActionState(authenticate, undefined);
   const params = useSearchParams();
   const t = useTranslations("auth");
 

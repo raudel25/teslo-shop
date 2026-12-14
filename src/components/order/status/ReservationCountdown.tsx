@@ -19,7 +19,7 @@ export const ReservationCountdown = ({ reservedUntil }: Props) => {
   const router = useRouter();
   const t = useTranslations("orderStatus");
   const end = new Date(reservedUntil).getTime();
-  const [left, setLeft] = useState(end - Date.now());
+  const [left, setLeft] = useState(() => end - Date.now());
 
   useEffect(() => {
     const timer = setInterval(() => {

@@ -1,9 +1,11 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
 import { useTranslations } from "next-intl";
+
+const subscribe = () => () => {};
 
 // Switches between light and dark. Until the user picks one, the theme
 // follows the system.
@@ -12,8 +14,11 @@ export const ThemeToggle = () => {
   const t = useTranslations("nav");
   // The theme is only known in the browser: render a placeholder of the same
   // size on the server to avoid a hydration mismatch.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) return <span className="mx-2 inline-block h-5 w-5" />;
 

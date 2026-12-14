@@ -5,11 +5,11 @@ import { OrderPage } from "@/components";
 import { notFound } from "next/navigation";
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default async function OrderUserPage({ params }: Props) {
-  const { id } = params;
+export default async function OrderUserPage(props: Props) {
+  const { id } = await props.params;
 
   const session = await auth();
 

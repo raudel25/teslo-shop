@@ -15,7 +15,7 @@ yarn seed                        # reset the database with sample data
 yarn dev                         # development server
 yarn test                        # integration tests (Vitest + Postgres)
 yarn typecheck                   # tsc --noEmit
-yarn lint                        # next lint
+yarn lint                        # eslint (flat config: eslint.config.mjs)
 yarn build                       # apply migrations and build for production
 scripts/release.sh <major|minor|patch|X.Y.Z> [--dry-run]   # see Releases
 ```

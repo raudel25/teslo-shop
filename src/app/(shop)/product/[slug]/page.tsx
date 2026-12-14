@@ -7,13 +7,14 @@ import { getProductBySlug } from "@/actions/product/getProduct";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata(
-  { params }: Props,
+  props: Props,
   parent: ResolvingMetadata
 ): Promise<Metadata> {
+  const params = await props.params;
   const response = await getProductBySlug(params.slug);
   const t = await getTranslations("product");
 
@@ -28,8 +29,8 @@ export async function generateMetadata(
   };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const { slug } = params;
+export default async function ProductPage(props: Props) {
+  const { slug } = await props.params;
   const response = await getProductBySlug(slug);
 
   if (!response.ok) notFound();

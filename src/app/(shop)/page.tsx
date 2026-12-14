@@ -7,10 +7,11 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 interface Props {
-  searchParams: { page?: string };
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default async function Home({ searchParams }: Props) {
+export default async function Home(props: Props) {
+  const searchParams = await props.searchParams;
   const t = await getTranslations("home");
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
