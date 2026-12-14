@@ -70,6 +70,8 @@
     "refunded": "Refunded",
     "history": "History",
     "reservedFor": "Your items are reserved for <b>{time}</b>. Pay before then to keep them.",
+    "confirmingPayment": "Confirming your payment…",
+    "paymentNotConfirmed": "We haven't received the confirmation of your payment yet. If you were charged, this order will be marked as paid in a few minutes; if not, reload the page to try again.",
     "notes": {
       "cancelled_by_customer": "Cancelled by the customer",
       "cancelled_by_store": "Cancelled by the store",

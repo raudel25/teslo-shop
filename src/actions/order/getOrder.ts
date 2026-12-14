@@ -5,6 +5,7 @@ import {
   ApiResponse,
   CartProduct,
   Order,
+  OrderStatus,
   PaginatedRequest,
   PaginatedResponse,
 } from "@/interfaces";
@@ -70,6 +71,24 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
       orderProducts: order.orderProducts.map(toCartProduct),
     },
   };
+}
+
+// Polled by the order page while it waits for a payment to be confirmed
+// (by the capture or, if that fails, by the PayPal webhook).
+export async function getOrderStatus(
+  orderId: string
+): Promise<ApiResponse<OrderStatus>> {
+  const t = await getTranslations("errors");
+  const user = await getSessionUser();
+  if (!user) return { ok: false, message: t("unauthorized") };
+
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, userId: user.id },
+    select: { status: true },
+  });
+  if (!order) return { ok: false, message: t("orderNotFound") };
+
+  return { ok: true, value: order.status };
 }
 
 export async function getOrdersByUser({

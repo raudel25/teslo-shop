@@ -48,6 +48,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- After paying, the order page waits for the payment to be confirmed instead
+  of offering to pay again, and updates as soon as the order is paid, also
+  when the confirmation arrives later from PayPal.
 - The PayPal payment is captured by the server instead of the browser, so
   an order whose reservation expired is never charged.
 - Prices and tax rates are stored as exact decimals, and totals are computed

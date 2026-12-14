@@ -70,6 +70,8 @@
     "refunded": "Reembolsado",
     "history": "Historial",
     "reservedFor": "Tus artículos están reservados durante <b>{time}</b>. Paga antes para conservarlos.",
+    "confirmingPayment": "Confirmando tu pago…",
+    "paymentNotConfirmed": "Aún no hemos recibido la confirmación de tu pago. Si se te cobró, el pedido aparecerá como pagado en unos minutos; si no, recarga la página para intentarlo de nuevo.",
     "notes": {
       "cancelled_by_customer": "Cancelado por el cliente",
       "cancelled_by_store": "Cancelado por la tienda",

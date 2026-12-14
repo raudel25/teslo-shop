@@ -7,7 +7,12 @@ import {
   deleteProductImage,
 } from "@/actions/product/createOrUpdateProduct";
 import { createOrUpdateCategory } from "@/actions/category/createOrUpdateCategory";
-import { getOrder, getOrders, getOrdersByUser } from "@/actions/order/getOrder";
+import {
+  getOrder,
+  getOrderStatus,
+  getOrders,
+  getOrdersByUser,
+} from "@/actions/order/getOrder";
 import { setAddress } from "@/actions/address/setAddress";
 import { getAddress } from "@/actions/address/getAddress";
 import { deleteAddress } from "@/actions/address/deleteAddress";
@@ -144,6 +149,25 @@ describe("orders", () => {
     const { order } = await setup();
 
     expect((await getOrder(order.id)).ok).toBe(false);
+  });
+
+  it("returns the status of an order only to its owner", async () => {
+    const { owner, other, order } = await setup();
+
+    loginAs(owner);
+    expect(await getOrderStatus(order.id)).toEqual({
+      ok: true,
+      value: "pending",
+    });
+
+    loginAs(other);
+    expect(await getOrderStatus(order.id)).toEqual({
+      ok: false,
+      message: "Not found order",
+    });
+
+    loginAs(null);
+    expect((await getOrderStatus(order.id)).ok).toBe(false);
   });
 
   it("lists only the session user's orders", async () => {
