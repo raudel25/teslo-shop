@@ -2,18 +2,21 @@ import Link from "next/link";
 import { ProductsInCart } from "./ui/ProductsInCart";
 import { Title } from "@/components";
 import { OrderSummaryInCart } from "./ui/OrderSummaryInCart";
+import { useTranslations } from "next-intl";
 
 export default function CartPage() {
+  const t = useTranslations("cart");
+
   return (
     <div className="flex justify-center items-center mb-72">
       <div className="flex flex-col w-[1000px]">
-        <Title title="Cart" />
+        <Title title={t("title")} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
           <div className="flex flex-col mt-5">
-            <span className="text-xl">Add more articles</span>
+            <span className="text-xl">{t("addMore")}</span>
             <Link className="underline mb-5" href="/">
-              Continue shopping
+              {t("continueShopping")}
             </Link>
 
             <ProductsInCart />
@@ -26,7 +29,7 @@ export default function CartPage() {
                 className="flex btn-primary justify-center"
                 href="/checkout/address"
               >
-                Checkout
+                {t("checkout")}
               </Link>
             </div>
           </div>

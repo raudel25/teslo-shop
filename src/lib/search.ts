@@ -1,11 +1,8 @@
 import { z } from "zod";
 import { SIZES } from "@/conf/sizes";
 
-export const SORTS = {
-  relevance: "Relevance",
-  "price-asc": "Price: low to high",
-  "price-desc": "Price: high to low",
-} as const;
+// Labels in messages: search.sorts
+export const SORTS = ["relevance", "price-asc", "price-desc"] as const;
 
 // Forms send empty fields as "", which means "no filter".
 const optional = <T extends z.ZodTypeAny>(schema: T) =>
@@ -29,9 +26,7 @@ export const searchFiltersSchema = z.object({
     .optional()
     .transform((v) => v === "1")
     .catch(false),
-  sort: z
-    .enum(Object.keys(SORTS) as [keyof typeof SORTS, ...(keyof typeof SORTS)[]])
-    .catch("relevance"),
+  sort: z.enum(SORTS).catch("relevance"),
   page: z.coerce.number().int().min(1).catch(1),
 });
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import {
   ApiResponse,
   PaginatedRequest,
@@ -23,6 +24,7 @@ export async function getPaginatedProducts(
   { take = 12, page = 1 }: PaginatedRequest,
   { category }: FilterProps
 ): Promise<ApiResponse<PaginatedResponse<Product>>> {
+  const t = await getTranslations("errors");
   const products = await prisma.product.findMany({
     take: take,
     skip: (page - 1) * take,
@@ -48,12 +50,13 @@ export async function getPaginatedProducts(
 export async function getProductBySlug(
   slug: string
 ): Promise<ApiResponse<Product>> {
+  const t = await getTranslations("errors");
   const product = await prisma.product.findUnique({
     where: { slug: slug },
     include: productInclude,
   });
 
-  if (!product) return { ok: false, message: "Not found product" };
+  if (!product) return { ok: false, message: t("productNotFound") };
 
   return {
     ok: true,

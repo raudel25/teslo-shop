@@ -1,13 +1,15 @@
 import { ProductImage } from "@/components";
 import { CartProduct } from "@/interfaces";
-import { currencyFormat } from "@/utils";
-import Image from "next/image";
+import { useFormatter, useTranslations } from "next-intl";
 
 interface Props {
   p: CartProduct;
 }
 
 export const ProductInOrder = ({ p }: Props) => {
+  const t = useTranslations("orderSummary");
+  const format = useFormatter();
+
   return (
     <div className="flex mb-5">
       <ProductImage
@@ -23,10 +25,15 @@ export const ProductInOrder = ({ p }: Props) => {
           {p.size} - {p.title}
         </span>
         <p>
-          {currencyFormat(p.price)} x {p.quantity}
+          {format.number(p.price, "currency")} x {p.quantity}
         </p>
         <p className="font-bold">
-          Subtotal: {currencyFormat((Math.round(p.price * 100) * p.quantity) / 100)}
+          {t("lineSubtotal", {
+            amount: format.number(
+              (Math.round(p.price * 100) * p.quantity) / 100,
+              "currency"
+            ),
+          })}
         </p>
       </div>
     </div>

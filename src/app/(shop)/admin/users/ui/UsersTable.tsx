@@ -4,6 +4,7 @@ import { changeUserRole } from "@/actions/users/updateUser";
 import { Modal, Spinner } from "@/components";
 import type { User } from "@/interfaces";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   users: User[];
@@ -11,6 +12,7 @@ interface Props {
 
 export const UsersTable = ({ users }: Props) => {
   const [loading, setLoading] = useState<boolean>(false);
+  const t = useTranslations("admin.users");
   const [message, setMessage] = useState<{ ok: boolean; message: string }>();
 
   const handleChange = async (user: User, value: string) => {
@@ -39,19 +41,19 @@ export const UsersTable = ({ users }: Props) => {
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Email
+              {t("email")}
             </th>
             <th
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Nombre completo
+              {t("fullName")}
             </th>
             <th
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Role
+              {t("role")}
             </th>
           </tr>
         </thead>
@@ -73,8 +75,8 @@ export const UsersTable = ({ users }: Props) => {
                   onChange={(e) => handleChange(user, e.target.value)}
                   className="text-sm w-full p-2 text-foreground select"
                 >
-                  <option value="admin">Admin</option>
-                  <option value="user">User</option>
+                  <option value="admin">{t("admin")}</option>
+                  <option value="user">{t("user")}</option>
                 </select>
               </td>
             </tr>

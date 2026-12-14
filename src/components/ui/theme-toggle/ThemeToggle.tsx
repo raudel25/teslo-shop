@@ -3,11 +3,13 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
+import { useTranslations } from "next-intl";
 
 // Switches between light and dark. Until the user picks one, the theme
 // follows the system.
 export const ThemeToggle = () => {
   const { resolvedTheme, setTheme } = useTheme();
+  const t = useTranslations("nav");
   // The theme is only known in the browser: render a placeholder of the same
   // size on the server to avoid a hydration mismatch.
   const [mounted, setMounted] = useState(false);
@@ -16,7 +18,7 @@ export const ThemeToggle = () => {
   if (!mounted) return <span className="mx-2 inline-block h-5 w-5" />;
 
   const dark = resolvedTheme === "dark";
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? t("lightMode") : t("darkMode");
 
   return (
     <button

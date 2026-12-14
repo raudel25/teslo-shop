@@ -2,10 +2,11 @@ export const revalidate = 0;
 
 import { getPaginatedProducts } from "@/actions/product/getProduct";
 import { Pagination, ProductImage, Title } from "@/components";
-import { currencyFormat, isNumber } from "@/utils";
+import { isNumber } from "@/utils";
 
 import clsx from "clsx";
 import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 interface Props {
   searchParams: {
@@ -17,15 +18,19 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
   const response = await getPaginatedProducts({ page }, {});
+  const [t, format] = await Promise.all([
+    getTranslations("admin.products"),
+    getFormatter(),
+  ]);
   const products = response.value?.data ?? [];
 
   return (
     <>
-      <Title title="Products maintenance" />
+      <Title title={t("title")} />
 
       <div className="flex justify-end mb-5">
         <Link href="/admin/product/new" className="btn-primary">
-          New product
+          {t("new")}
         </Link>
       </div>
 
@@ -37,31 +42,31 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                 scope="col"
                 className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Image
+                {t("image")}
               </th>
               <th
                 scope="col"
                 className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Title
+                {t("name")}
               </th>
               <th
                 scope="col"
                 className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Price
+                {t("price")}
               </th>
               <th
                 scope="col"
                 className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Category
+                {t("category")}
               </th>
               <th
                 scope="col"
                 className="text-sm font-medium text-foreground px-6 py-4 text-left"
               >
-                Stock by size
+                {t("stockBySize")}
               </th>
             </tr>
           </thead>
@@ -91,7 +96,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   </Link>
                 </td>
                 <td className="text-sm font-bold  text-foreground px-6 py-4 whitespace-nowrap">
-                  {currencyFormat(product.price)}
+                  {format.number(product.price, "currency")}
                 </td>
 
                 <td className="text-sm text-foreground font-light px-6 py-4 whitespace-nowrap">

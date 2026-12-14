@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { restock, transitionOrder } from "@/lib/order-status";
+import { restock, transitionOrder, type EventNote } from "@/lib/order-status";
 import { CURRENCY, refundCapture, type PayPalCapture } from "@/lib/paypal";
 import prisma from "@/lib/prisma";
 import { getOrderTotalCents } from "@/utils";
@@ -45,7 +45,7 @@ export const markAsPaid = (orderId: string, captureId: string) =>
 // Records a refund: paid -> refunded, and its units back to stock (refunds
 // happen before shipping). Returns whether the order changed, so a refund
 // that is reported twice is only applied once.
-export const markAsRefunded = (orderId: string, note: string) =>
+export const markAsRefunded = (orderId: string, note: EventNote) =>
   prisma.$transaction(async (tx) => {
     if (!(await transitionOrder(tx, orderId, "refunded", { note })))
       return false;
@@ -58,7 +58,7 @@ export const markAsRefunded = (orderId: string, note: string) =>
 // goes first: the order only changes once the money is returned.
 export async function refundOrder(
   orderId: string,
-  note: string
+  note: EventNote
 ): Promise<"refunded" | "not-refundable" | "failed"> {
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (order?.status !== "paid" || !order.paypalCaptureId)

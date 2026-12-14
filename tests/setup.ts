@@ -8,6 +8,18 @@ vi.mock("@/auth.config", () => ({ auth: vi.fn() }));
 // revalidatePath needs a Next.js request context that doesn't exist here.
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
+// Translations need the locale of a request; tests use the English messages
+// with the real translator, so they assert the texts users see.
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+  const messages = (await import("../messages/en.json")).default;
+  return {
+    getTranslations: async (namespace?: string) =>
+      createTranslator({ locale: "en", messages, namespace: namespace as never }),
+    getLocale: async () => "en",
+  };
+});
+
 beforeEach(async () => {
   await resetDatabase();
   loginAs(null);

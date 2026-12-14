@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { ApiResponse, Product } from "@/interfaces";
 import { getAdminUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
@@ -57,18 +58,19 @@ const productSchema = z.object({
 export async function createOrUpdateProduct(
   formData: FormData
 ): Promise<ApiResponse<Product>> {
-  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+  const t = await getTranslations("errors");
+  if (!(await getAdminUser())) return { ok: false, message: t("unauthorized") };
 
   const data = Object.fromEntries(formData);
 
   const productParsed = productSchema.safeParse(data);
 
-  if (!productParsed.success) return { ok: false, message: "Invalid form" };
+  if (!productParsed.success) return { ok: false, message: t("invalidForm") };
 
   // Browsers send an empty file when no image is selected.
   const files = (formData.getAll("images") as File[]).filter((f) => f.size > 0);
 
-  const invalidImages = validateImages(files);
+  const invalidImages = validateImages(files, t);
   if (invalidImages) return { ok: false, message: invalidImages };
 
   const { id, variants, ...product } = productParsed.data;
@@ -89,7 +91,7 @@ export async function createOrUpdateProduct(
           where: { slug: product.slug, NOT: id ? { id: id } : undefined },
         })
       )
-        throw new UserFacingError("There is a product with the same slug");
+        throw new UserFacingError(t("productSlugTaken"));
 
       if (id) {
         p = await tx.product.update({
@@ -125,7 +127,7 @@ export async function createOrUpdateProduct(
     });
   } catch (error) {
     await deleteFromCloudinary(images);
-    return { ok: false, message: toErrorMessage(error) };
+    return { ok: false, message: await toErrorMessage(error) };
   }
 
   revalidatePath("/admin/products");
@@ -136,14 +138,15 @@ export async function createOrUpdateProduct(
 }
 
 export async function deleteProductImage(id: string): Promise<ApiResponse<{}>> {
-  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+  const t = await getTranslations("errors");
+  if (!(await getAdminUser())) return { ok: false, message: t("unauthorized") };
 
   const image = await prisma.image.findUnique({
     where: { id },
     include: { products: { select: { slug: true } } },
   });
 
-  if (!image) return { ok: false, message: "Not found image" };
+  if (!image) return { ok: false, message: t("imageNotFound") };
 
   await prisma.image.delete({ where: { id } });
   await deleteFromCloudinary([image.url]);
@@ -157,15 +160,17 @@ export async function deleteProductImage(id: string): Promise<ApiResponse<{}>> {
   return { ok: true };
 }
 
-const validateImages = (files: File[]): string | null => {
-  if (files.length > MAX_IMAGES)
-    return `You can upload up to ${MAX_IMAGES} images at once`;
+const validateImages = (
+  files: File[],
+  t: Awaited<ReturnType<typeof getTranslations<"errors">>>
+): string | null => {
+  if (files.length > MAX_IMAGES) return t("tooManyImages", { max: MAX_IMAGES });
 
   for (const file of files) {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type))
-      return `${file.name}: only JPEG, PNG, WebP and AVIF images are allowed`;
+      return t("imageType", { name: file.name });
     if (file.size > MAX_IMAGE_BYTES)
-      return `${file.name}: images can't be larger than 5 MB`;
+      return t("imageSize", { name: file.name });
   }
 
   return null;
@@ -173,6 +178,7 @@ const validateImages = (files: File[]): string | null => {
 
 // Uploads every image or none: if one fails, the uploaded ones are removed.
 const uploadImages = async (files: File[]): Promise<string[]> => {
+  const t = await getTranslations("errors");
   const results = await Promise.allSettled(
     files.map(async (file) => {
       const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
@@ -190,7 +196,7 @@ const uploadImages = async (files: File[]): Promise<string[]> => {
   if (uploaded.length !== files.length) {
     results.forEach((r) => r.status === "rejected" && console.error(r.reason));
     await deleteFromCloudinary(uploaded);
-    throw new UserFacingError("An error occurred while uploading the images");
+    throw new UserFacingError(t("uploadFailed"));
   }
 
   return uploaded;

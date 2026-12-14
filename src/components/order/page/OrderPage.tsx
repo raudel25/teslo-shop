@@ -10,6 +10,7 @@ import {
   Title,
 } from "@/components";
 import { Country, Order } from "@/interfaces";
+import { useTranslations } from "next-intl";
 
 interface Props {
   id: string;
@@ -19,10 +20,12 @@ interface Props {
 }
 
 export const OrderPage = ({ order, countries, id, isAdmin }: Props) => {
+  const t = useTranslations("orders");
+
   return (
     <div className="flex justify-center items-center mb-72">
       <div className="flex flex-col w-[1000px]">
-        <Title title={`Order #${id.split("-").at(-1)}`} />
+        <Title title={t("order", { number: id.split("-").at(-1)! })} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
           <div className="flex flex-col mt-5">

@@ -6,6 +6,7 @@ import { Country } from "@/interfaces";
 import { addressStore, cartStore } from "@/store";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   countries: Country[];
@@ -18,6 +19,7 @@ export const CheckoutClient = ({ countries }: Props) => {
 
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState<boolean>(false);
+  const t = useTranslations("checkout");
 
   const submitOrder = async () => {
     setError("");
@@ -52,7 +54,7 @@ export const CheckoutClient = ({ countries }: Props) => {
           className="flex btn-primary justify-center"
           onClick={submitOrder}
         >
-          Submit order
+          {t("submit")}
         </button>
       </div>
     </>

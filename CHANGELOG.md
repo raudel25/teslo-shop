@@ -9,6 +9,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Dark mode: it follows the system by default, and the button in the header
   switches between light and dark.
+- Spanish: the store, the admin and the error messages are available in
+  English and Spanish, with prices and dates in the format of each language.
+  The browser's language decides until the user picks one in the header.
 - Order lifecycle: orders are awaiting payment, paid, shipped, delivered,
   cancelled or refunded, and show the history of their changes. The admin
   marks orders as shipped and delivered, and customers can cancel unpaid

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { redirect, usePathname, useSearchParams } from 'next/navigation';
 import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
+import { useTranslations } from "next-intl";
 
 
 interface Props {
@@ -17,6 +18,7 @@ export const Pagination = ({ totalPages }: Props) => {
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const t = useTranslations("nav");
 
   const pageString = searchParams.get('page') ?? 1;
   const currentPage = isNaN( +pageString ) ? 1 : +pageString;
@@ -56,7 +58,7 @@ export const Pagination = ({ totalPages }: Props) => {
   return (
     <div className="flex text-center justify-center mt-10 mb-32">
 
-      <nav aria-label="Page navigation example">
+      <nav aria-label={t("pagination")}>
 
         <ul className="flex list-style-none">
           <li className="page-item">

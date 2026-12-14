@@ -166,6 +166,16 @@ arguments, whatever page renders it.
   `fix:`, `test:`, `docs:`, `ci:`, `chore:`. One commit per change; the body
   explains why when it isn't obvious.
 - Code, comments, UI texts, commits and the changelog are in English.
+- Texts are translated with next-intl (`messages/en.json` and `es.json`): no
+  literal UI text in components or in the messages returned by actions. Use
+  `useTranslations` in components and `getTranslations` in async components
+  and actions. Keys are typed from `en.json`, and `tests/i18n.test.ts`
+  checks both languages have the same keys and placeholders. The locale comes
+  from the `NEXT_LOCALE` cookie or the browser (`src/i18n/request.ts`), not
+  from the URL. Prices: `format.number(value, "currency")`; dates:
+  `format.dateTime(date, "long")`, in the store time zone (`TIME_ZONE`).
+- Data stored for the UI is stored as codes, not as English text (e.g. the
+  notes of order events, `EVENT_NOTES`), so it can be translated.
 - Colors come from the semantic tokens of `tailwind.config.ts` (`background`,
   `surface`, `muted`, `foreground`, `muted-foreground`, `border`, `accent`,
   `danger`, `success`, `warning`), CSS variables with a light and a dark

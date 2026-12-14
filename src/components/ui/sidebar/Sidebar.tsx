@@ -19,6 +19,7 @@ import {
   IoShirtOutline,
   IoTicketOutline,
 } from "react-icons/io5";
+import { useTranslations } from "next-intl";
 
 interface MenuItem {
   link?: string;
@@ -38,6 +39,7 @@ export const Sidebar = ({ categories }: Props) => {
   const searchParams = useSearchParams();
   const [search, setSearch] = useState<string>("");
   const router = useRouter();
+  const t = useTranslations("nav");
 
   useEffect(() => {
     update().then((currentSession) => setSession(currentSession));
@@ -113,7 +115,7 @@ export const Sidebar = ({ categories }: Props) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             type="text"
-            placeholder="Search"
+            placeholder={t("search")}
             className="w-full bg-surface rounded pl-10 py-1 pr-10 border-b-2 text-sm border-border focus:outline-none focus:border-accent"
           />
         </div>
@@ -124,12 +126,12 @@ export const Sidebar = ({ categories }: Props) => {
               ? [
                   {
                     link: "/",
-                    text: "Profile",
+                    text: t("profile"),
                     icon: <IoPersonOutline size={20} />,
                   },
                   {
                     link: "/orders",
-                    text: "Orders",
+                    text: t("orders"),
                     icon: <IoTicketOutline size={20} />,
                   },
                 ]
@@ -139,12 +141,12 @@ export const Sidebar = ({ categories }: Props) => {
                   onClick: async () => {
                     await logout();
                   },
-                  text: "Logout",
+                  text: t("logout"),
                   icon: <IoLogOutOutline size={20} />,
                 }
               : {
                   link: "/auth/login",
-                  text: "Login",
+                  text: t("login"),
                   icon: <IoLogInOutline size={20} />,
                 },
           ].map(getMenuItem)}
@@ -156,22 +158,22 @@ export const Sidebar = ({ categories }: Props) => {
             {[
               {
                 link: "/admin/products",
-                text: "Products",
+                text: t("products"),
                 icon: <IoShirtOutline size={20} />,
               },
               {
                 link: "/admin/orders",
-                text: "Orders",
+                text: t("orders"),
                 icon: <IoTicketOutline size={20} />,
               },
               {
                 link: "/admin/categories",
-                text: "Categories",
+                text: t("categories"),
                 icon: <IoGiftOutline size={20} />,
               },
               {
                 link: "/admin/users",
-                text: "Users",
+                text: t("users"),
                 icon: <IoPeopleOutline size={20} />,
               },
             ].map(getMenuItem)}

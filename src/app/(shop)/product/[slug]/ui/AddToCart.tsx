@@ -4,6 +4,7 @@ import { QuantitySelector, SizeSelector } from "@/components";
 import { Product, Size } from "@/interfaces";
 import { cartStore } from "@/store";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   product: Product;
@@ -17,11 +18,12 @@ export const AddToCart = ({ product }: Props) => {
   const [size, setSize] = useState<Size | undefined>(firstAvailable);
   const [quantity, setQuantity] = useState<number>(1);
   const { addProduct } = cartStore();
+  const t = useTranslations("product");
 
   const stock = product.variants.find((v) => v.size === size)?.stock ?? 0;
 
   if (!firstAvailable)
-    return <p className="my-5 text-lg font-bold text-danger">Sold out</p>;
+    return <p className="my-5 text-lg font-bold text-danger">{t("soldOut")}</p>;
 
   const onSizeChange = (newSize: Size) => {
     setSize(newSize);
@@ -53,7 +55,9 @@ export const AddToCart = ({ product }: Props) => {
       <p
         className={stock <= LOW_STOCK ? "mb-3 text-sm text-danger" : "mb-3 text-sm"}
       >
-        {stock <= LOW_STOCK ? `Only ${stock} left` : `${stock} in stock`}
+        {stock <= LOW_STOCK
+          ? t("onlyLeft", { count: stock })
+          : t("inStock", { count: stock })}
       </p>
 
       <QuantitySelector
@@ -63,7 +67,7 @@ export const AddToCart = ({ product }: Props) => {
       />
 
       <button className="btn-primary my-5" onClick={addProductFunc}>
-        Add to cart
+        {t("addToCart")}
       </button>
     </>
   );

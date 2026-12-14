@@ -3,20 +3,22 @@ import Link from "next/link";
 import { ProductsInCheckout } from "./ui/ProductsInCheckout";
 import { getCountries } from "@/actions/address/getCountries";
 import { CheckoutClient } from "./ui/CheckoutClient";
+import { getTranslations } from "next-intl/server";
 
 export default async function CheckoutPage() {
   const { value: countries } = await getCountries();
+  const t = await getTranslations("checkout");
 
   return (
     <div className="flex justify-center items-center mb-72">
       <div className="flex flex-col w-[1000px]">
-        <Title title="Checkout order" />
+        <Title title={t("title")} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
           <div className="flex flex-col mt-5">
-            <span className="text-xl">Add more articles</span>
+            <span className="text-xl">{t("addMore")}</span>
             <Link className="underline mb-5" href="/">
-              Edit cart
+              {t("editCart")}
             </Link>
 
             <ProductsInCheckout />

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import {
   ApiResponse,
   CartProduct,
@@ -33,8 +34,9 @@ const toCartProduct = (p: OrderProductWithProduct): CartProduct => ({
 });
 
 export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
+  const t = await getTranslations("errors");
   const user = await getSessionUser();
-  if (!user) return { ok: false, message: "Unauthorized" };
+  if (!user) return { ok: false, message: t("unauthorized") };
 
   // An unpaid order whose reservation ended is shown as cancelled.
   await expireReservations({ orderId });
@@ -53,11 +55,11 @@ export async function getOrder(orderId: string): Promise<ApiResponse<Order>> {
     },
   });
 
-  if (!order) return { ok: false, message: "Not found order" };
+  if (!order) return { ok: false, message: t("orderNotFound") };
 
   // Same response as a missing order so order ids can't be probed.
   if (order.userId !== user.id && !(await getAdminUser()))
-    return { ok: false, message: "Not found order" };
+    return { ok: false, message: t("orderNotFound") };
 
   return {
     ok: true,
@@ -74,8 +76,9 @@ export async function getOrdersByUser({
   take = 12,
   page = 1,
 }: PaginatedRequest): Promise<ApiResponse<PaginatedResponse<Order>>> {
+  const t = await getTranslations("errors");
   const user = await getSessionUser();
-  if (!user) return { ok: false, message: "Unauthorized" };
+  if (!user) return { ok: false, message: t("unauthorized") };
   const userId = user.id;
 
   const orders = await prisma.order.findMany({
@@ -119,7 +122,8 @@ export async function getOrders({
   take = 12,
   page = 1,
 }: PaginatedRequest): Promise<ApiResponse<PaginatedResponse<Order>>> {
-  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+  const t = await getTranslations("errors");
+  if (!(await getAdminUser())) return { ok: false, message: t("unauthorized") };
 
   const orders = await prisma.order.findMany({
     take: take,

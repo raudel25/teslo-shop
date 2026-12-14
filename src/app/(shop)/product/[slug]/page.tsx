@@ -3,8 +3,8 @@ import { titleFont } from "@/conf/fonts";
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToCart } from "./ui/AddToCart";
-import { currencyFormat } from "@/utils";
 import { getProductBySlug } from "@/actions/product/getProduct";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 interface Props {
   params: { slug: string };
@@ -15,12 +15,13 @@ export async function generateMetadata(
   parent: ResolvingMetadata
 ): Promise<Metadata> {
   const response = await getProductBySlug(params.slug);
+  const t = await getTranslations("product");
 
   return {
-    title: response.value?.title ?? "Product not found",
+    title: response.value?.title ?? t("notFound"),
     description: response.value?.description ?? "",
     openGraph: {
-      title: response.value?.title ?? "Product not found",
+      title: response.value?.title ?? t("notFound"),
       description: response.value?.description ?? "",
       images: [],
     },
@@ -34,6 +35,10 @@ export default async function ProductPage({ params }: Props) {
   if (!response.ok) notFound();
 
   const product = response.value!;
+  const [t, format] = await Promise.all([
+    getTranslations("product"),
+    getFormatter(),
+  ]);
 
   return (
     <div className="mt-5 mb-20 grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -53,11 +58,11 @@ export default async function ProductPage({ params }: Props) {
         <h1 className={`${titleFont.className} antialiased font-bold text-xl`}>
           {product.title}
         </h1>
-        <p className="text-lg mb-5">{currencyFormat(product.price)}</p>
+        <p className="text-lg mb-5">{format.number(product.price, "currency")}</p>
 
         <AddToCart product={product} />
 
-        <h3 className="font-bold text-sm">Description</h3>
+        <h3 className="font-bold text-sm">{t("description")}</h3>
         <p className="font-light">{product.description}</p>
       </div>
     </div>

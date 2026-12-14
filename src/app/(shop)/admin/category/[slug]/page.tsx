@@ -2,6 +2,7 @@ import { Title } from "@/components";
 import { redirect } from "next/navigation";
 import { getCategoryBySlug } from "@/actions/category/getCategory";
 import { CategoryForm } from "./ui/CategoryForm";
+import { getTranslations } from "next-intl/server";
 
 interface Props {
   params: {
@@ -18,7 +19,8 @@ export default async function AdminCategoryPage({ params }: Props) {
     redirect("/admin/categories");
   }
 
-  const title = slug === "new" ? "New category" : "Edit category";
+  const t = await getTranslations("admin.categories");
+  const title = slug === "new" ? t("new") : t("edit");
 
   return (
     <>

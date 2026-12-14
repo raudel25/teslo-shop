@@ -3,11 +3,13 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
+import { useTranslations } from "next-intl";
 
 export const Searcher = () => {
   const searchParams = useSearchParams();
   const [search, setSearch] = useState<string>(searchParams.get("query") ?? "");
   const router = useRouter();
+  const t = useTranslations("search");
 
   const pathname = usePathname();
 
@@ -32,7 +34,7 @@ export const Searcher = () => {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         type="text"
-        placeholder="Search"
+        placeholder={t("placeholder")}
         className="w-full bg-surface rounded pl-10 py-1 pr-10 border-b-2 text-lg border-border focus:outline-none focus:border-accent "
       />
     </div>

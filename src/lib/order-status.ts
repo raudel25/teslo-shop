@@ -12,6 +12,18 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   refunded: [],
 };
 
+// Notes of the timeline events. They are stored as codes and translated by
+// the UI (messages: orderStatus.notes).
+export const EVENT_NOTES = [
+  "cancelled_by_customer",
+  "cancelled_by_store",
+  "reservation_expired",
+  "refunded_by_store",
+  "refunded_in_paypal",
+  "late_payment_refunded",
+] as const;
+export type EventNote = (typeof EVENT_NOTES)[number];
+
 export const nextStatuses = (status: OrderStatus) => TRANSITIONS[status];
 
 const previousStatuses = (to: OrderStatus) =>
@@ -32,7 +44,7 @@ export async function transitionOrder(
     data,
     where,
   }: {
-    note?: string;
+    note?: EventNote;
     data?: Prisma.OrderUpdateManyMutationInput;
     where?: Prisma.OrderWhereInput;
   } = {}

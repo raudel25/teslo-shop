@@ -60,7 +60,7 @@ describe("reservations", () => {
     const events = await prisma.orderEvent.findMany({
       where: { orderId: expired.id, status: "cancelled" },
     });
-    expect(events.map((e) => e.note)).toEqual(["Reservation expired"]);
+    expect(events.map((e) => e.note)).toEqual(["reservation_expired"]);
   });
 
   it("never expires paid orders", async () => {

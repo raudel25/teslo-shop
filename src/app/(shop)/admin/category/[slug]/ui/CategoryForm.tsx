@@ -6,6 +6,7 @@ import { Modal, Spinner } from "@/components";
 import { useState } from "react";
 import { createOrUpdateCategory } from "@/actions/category/createOrUpdateCategory";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 interface Props {
   category: Partial<Category>;
@@ -21,6 +22,7 @@ interface FormInputs {
 
 export const CategoryForm = ({ category }: Props) => {
   const router = useRouter();
+  const t = useTranslations("admin.categoryForm");
 
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<{
@@ -59,7 +61,7 @@ export const CategoryForm = ({ category }: Props) => {
     }
     setMessage({
       ok: true,
-      message: "Category successfully updated",
+      message: t("saved"),
       action: () => router.replace(`/admin/category/${value?.slug}`),
     });
   };
@@ -85,7 +87,7 @@ export const CategoryForm = ({ category }: Props) => {
         {/* Textos */}
         <div className="w-full">
           <div className="flex flex-col mb-2">
-            <span>Title</span>
+            <span>{t("title")}</span>
             <input
               type="text"
               className="p-2 border rounded-md bg-muted"
@@ -94,7 +96,7 @@ export const CategoryForm = ({ category }: Props) => {
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Subtitle</span>
+            <span>{t("subtitle")}</span>
             <input
               type="text"
               className="p-2 border rounded-md bg-muted"
@@ -103,7 +105,7 @@ export const CategoryForm = ({ category }: Props) => {
           </div>
 
           <div className="flex mb-2">
-            <span>Main</span>
+            <span>{t("main")}</span>
             <input
               type="checkbox"
               className="ml-2 rounded-md w-4"
@@ -111,13 +113,13 @@ export const CategoryForm = ({ category }: Props) => {
             />
           </div>
 
-          <button className="btn-primary w-full">Save</button>
+          <button className="btn-primary w-full">{t("save")}</button>
         </div>
 
         {/* Selector de tallas y fotos */}
         <div className="w-full">
           <div className="flex flex-col mb-2">
-            <span>Slug</span>
+            <span>{t("slug")}</span>
             <input
               type="text"
               className="p-2 border rounded-md bg-muted"
@@ -126,7 +128,7 @@ export const CategoryForm = ({ category }: Props) => {
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Label</span>
+            <span>{t("label")}</span>
             <input
               type="text"
               className="p-2 border rounded-md bg-muted"

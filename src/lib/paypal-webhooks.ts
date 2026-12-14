@@ -64,7 +64,7 @@ async function captureCompleted(resource: Record<string, any>) {
         events: {
           create: {
             status: "cancelled",
-            note: "Payment received after the cancellation, refunded",
+            note: "late_payment_refunded",
           },
         },
       },
@@ -87,6 +87,6 @@ async function captureRefunded(resource: Record<string, any>) {
     : null;
   if (!order) return console.error("PayPal refund of an unknown capture", captureId);
 
-  await markAsRefunded(order.id, "Refunded in PayPal");
+  await markAsRefunded(order.id, "refunded_in_paypal");
   revalidatePath(`/orders/${order.id}`);
 }

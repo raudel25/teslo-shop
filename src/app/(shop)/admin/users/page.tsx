@@ -6,6 +6,7 @@ import { Pagination, Title } from "@/components";
 import { UsersTable } from "./ui/UsersTable";
 import { isNumber } from "@/utils";
 import { getPaginatedUsers } from "@/actions/users/getUser";
+import { getTranslations } from "next-intl/server";
 
 interface Props {
   searchParams: {
@@ -17,10 +18,11 @@ export default async function AdminUsersPage({ searchParams }: Props) {
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
   const response = await getPaginatedUsers({ page });
+  const t = await getTranslations("admin.users");
 
   return (
     <>
-      <Title title="Users maintenance" />
+      <Title title={t("title")} />
 
       <div className="mb-10">
         <UsersTable users={response.value?.data ?? []} />

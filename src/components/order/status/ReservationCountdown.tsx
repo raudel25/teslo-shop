@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   reservedUntil: Date;
@@ -16,6 +17,7 @@ const format = (ms: number) => {
 // the page is refreshed, and the server shows the order as cancelled.
 export const ReservationCountdown = ({ reservedUntil }: Props) => {
   const router = useRouter();
+  const t = useTranslations("orderStatus");
   const end = new Date(reservedUntil).getTime();
   const [left, setLeft] = useState(end - Date.now());
 
@@ -33,8 +35,10 @@ export const ReservationCountdown = ({ reservedUntil }: Props) => {
 
   return (
     <p className="mb-3 text-sm">
-      Your items are reserved for <b>{format(left)}</b>. Pay before then to
-      keep them.
+      {t.rich("reservedFor", {
+        time: format(left),
+        b: (chunks) => <b>{chunks}</b>,
+      })}
     </p>
   );
 };

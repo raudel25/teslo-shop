@@ -98,7 +98,7 @@ describe("refundPayPalOrder", () => {
     expect(calls(fetchMock, `/captures/${CAPTURE_ID}/refund`)).toHaveLength(1);
     const refunded = await orderOf(order.id);
     expect(refunded.status).toBe("refunded");
-    expect(refunded.events.at(-1)?.note).toBe("Refunded by the store");
+    expect(refunded.events.at(-1)?.note).toBe("refunded_by_store");
     expect(await stockOf(product.id, "M")).toBe(5);
   });
 
@@ -200,7 +200,7 @@ describe("PayPal webhook", () => {
     expect(calls(fetchMock, `/captures/${CAPTURE_ID}/refund`)).toHaveLength(1);
     const cancelled = await orderOf(order.id);
     expect(cancelled.status).toBe("cancelled");
-    expect(cancelled.events.at(-1)?.note).toMatch(/refunded/);
+    expect(cancelled.events.at(-1)?.note).toBe("late_payment_refunded");
     // Its units were already restocked when it was cancelled.
     expect(await stockOf(product.id, "M")).toBe(3);
   });
@@ -226,7 +226,7 @@ describe("PayPal webhook", () => {
 
     const refunded = await orderOf(order.id);
     expect(refunded.status).toBe("refunded");
-    expect(refunded.events.at(-1)?.note).toBe("Refunded in PayPal");
+    expect(refunded.events.at(-1)?.note).toBe("refunded_in_paypal");
     expect(await stockOf(product.id, "M")).toBe(5);
   });
 

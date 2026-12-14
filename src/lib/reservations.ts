@@ -38,7 +38,7 @@ export const expireOrder = (orderId: string, now = new Date()) =>
   prisma.$transaction(async (tx) => {
     if (
       !(await transitionOrder(tx, orderId, "cancelled", {
-        note: "Reservation expired",
+        note: "reservation_expired",
         where: expiredAt(now),
       }))
     )

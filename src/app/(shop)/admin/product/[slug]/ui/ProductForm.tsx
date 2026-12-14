@@ -11,6 +11,7 @@ import {
 } from "@/actions/product/createOrUpdateProduct";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 interface Props {
   product: Partial<Product>;
@@ -32,6 +33,7 @@ interface FormInputs {
 
 export const ProductForm = ({ product, categories }: Props) => {
   const router = useRouter();
+  const t = useTranslations("admin.productForm");
 
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<{
@@ -108,7 +110,7 @@ export const ProductForm = ({ product, categories }: Props) => {
     setValue("images", undefined);
     setMessage({
       ok: true,
-      message: "Product successfully updated",
+      message: t("saved"),
       action: () => router.replace(`/admin/product/${value?.slug}`),
     });
   };
@@ -134,7 +136,7 @@ export const ProductForm = ({ product, categories }: Props) => {
         {/* Textos */}
         <div className="w-full">
           <div className="flex flex-col mb-2">
-            <span>Title</span>
+            <span>{t("title")}</span>
             <input
               type="text"
               className="p-2 border rounded-md bg-muted"
@@ -143,7 +145,7 @@ export const ProductForm = ({ product, categories }: Props) => {
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Slug</span>
+            <span>{t("slug")}</span>
             <input
               type="text"
               className="p-2 border rounded-md bg-muted"
@@ -152,7 +154,7 @@ export const ProductForm = ({ product, categories }: Props) => {
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Description</span>
+            <span>{t("description")}</span>
             <textarea
               rows={5}
               className="p-2 border rounded-md bg-muted"
@@ -161,7 +163,7 @@ export const ProductForm = ({ product, categories }: Props) => {
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Price</span>
+            <span>{t("price")}</span>
             <input
               type="number"
               className="p-2 border rounded-md bg-muted"
@@ -170,12 +172,12 @@ export const ProductForm = ({ product, categories }: Props) => {
           </div>
 
           <div className="flex flex-col mb-2">
-            <span>Category</span>
+            <span>{t("category")}</span>
             <select
               className="p-2 border rounded-md bg-muted select"
               {...register("categoryId", { required: true })}
             >
-              <option value="">[Seleccione]</option>
+              <option value="">{t("select")}</option>
               {categories.map((c, idx) => (
                 <option value={c.id} key={idx}>
                   {c.label}
@@ -184,14 +186,14 @@ export const ProductForm = ({ product, categories }: Props) => {
             </select>
           </div>
 
-          <button className="btn-primary w-full">Save</button>
+          <button className="btn-primary w-full">{t("save")}</button>
         </div>
 
         {/* Selector de tallas y fotos */}
         <div className="w-full">
           {/* Select a size to offer it, then set its stock */}
           <div className="flex flex-col">
-            <span>Sizes and stock</span>
+            <span>{t("sizesAndStock")}</span>
             <div className="grid grid-cols-2 gap-2 mt-1 mb-2">
               {SIZES.map((size) => {
                 const offered = getValues("sizes").includes(size);
@@ -211,7 +213,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                       <input
                         type="number"
                         min={0}
-                        aria-label={`Stock for size ${size}`}
+                        aria-label={t("stockFor", { size })}
                         className="p-2 border rounded-md bg-muted w-24"
                         {...register(`stock.${size}`, {
                           required: true,
@@ -226,7 +228,7 @@ export const ProductForm = ({ product, categories }: Props) => {
             </div>
 
             <div className="flex flex-col mb-2">
-              <span>Images</span>
+              <span>{t("images")}</span>
               <input
                 type="file"
                 {...register("images")}
@@ -252,7 +254,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                     onClick={() => deleteProductImage(image.id)}
                     className="btn-danger w-full rounded-b-xl"
                   >
-                    Delete
+                    {t("delete")}
                   </button>
                 </div>
               ))}

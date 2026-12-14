@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { Address, ApiResponse, Order, Size } from "@/interfaces";
 import { TAX_PERCENT } from "@/conf/order";
 import { SIZES } from "@/conf/sizes";
@@ -40,16 +41,17 @@ export async function createOrder(
   deliveryAddress: Address,
   orderProducts: ProductOrderAction[]
 ): Promise<ApiResponse<Order>> {
+  const t = await getTranslations("errors");
   const user = await getSessionUser();
-  if (!user) return { ok: false, message: "Unauthorized" };
+  if (!user) return { ok: false, message: t("unauthorized") };
   const userId = user.id;
 
   const addressParsed = addressSchema.safeParse(deliveryAddress);
-  if (!addressParsed.success) return { ok: false, message: "Invalid address" };
+  if (!addressParsed.success) return { ok: false, message: t("invalidAddress") };
 
   const productsParsed = orderProductsSchema.safeParse(orderProducts);
   if (!productsParsed.success)
-    return { ok: false, message: "Invalid products" };
+    return { ok: false, message: t("invalidProducts") };
 
   const lines = productsParsed.data;
 
@@ -68,14 +70,14 @@ export async function createOrder(
       });
 
       if (products.length !== productIds.length)
-        throw new UserFacingError("Not found product");
+        throw new UserFacingError(t("productNotFound"));
 
       // Each line decrements its own quantity, so repeated lines of the same
       // size are covered too: the second one finds the reduced stock.
       for (const { productId, size, quantity } of lines) {
         const product = products.find((p) => p.id === productId)!;
         if (!product.variants.some((v) => v.size === size))
-          throw new UserFacingError(`Size ${size} not available for ${product.title}`);
+          throw new UserFacingError(t("sizeNotAvailable", { size, product: product.title }));
 
         // Conditional decrement: the row is only updated if there is enough
         // stock of that size at that moment, so concurrent orders can't
@@ -87,7 +89,7 @@ export async function createOrder(
 
         if (count === 0)
           throw new UserFacingError(
-            `Not enough stock for ${product.title} (${size})`
+            t("notEnoughStock", { size, product: product.title })
           );
       }
 
@@ -128,6 +130,6 @@ export async function createOrder(
       },
     };
   } catch (error) {
-    return { ok: false, message: toErrorMessage(error) };
+    return { ok: false, message: await toErrorMessage(error) };
   }
 }

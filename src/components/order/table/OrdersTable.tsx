@@ -1,6 +1,7 @@
 import { Order } from "@/interfaces";
 import Link from "next/link";
 import { OrderStatusBadge } from "../status/OrderStatusBadge";
+import { useTranslations } from "next-intl";
 
 interface Props {
   orders: Order[];
@@ -8,6 +9,8 @@ interface Props {
 }
 
 export const OrdersTable = ({ orders, isAdmin }: Props) => {
+  const t = useTranslations("orders");
+
   return (
     <div className="mb-10">
       <table className="min-w-full">
@@ -17,25 +20,25 @@ export const OrdersTable = ({ orders, isAdmin }: Props) => {
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              #ID
+              {t("id")}
             </th>
             <th
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Full name
+              {t("fullName")}
             </th>
             <th
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              State
+              {t("status")}
             </th>
             <th
               scope="col"
               className="text-sm font-medium text-foreground px-6 py-4 text-left"
             >
-              Options
+              {t("options")}
             </th>
           </tr>
         </thead>
@@ -64,7 +67,7 @@ export const OrdersTable = ({ orders, isAdmin }: Props) => {
                   }
                   className="hover:underline"
                 >
-                  See order
+                  {t("see")}
                 </Link>
               </td>
             </tr>

@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { ApiResponse } from "@/interfaces";
 import { getAdminUser } from "@/lib/auth-guard";
 import { toErrorMessage, UserFacingError } from "@/lib/errors";
@@ -26,14 +27,15 @@ const categorySchema = z.object({
 export async function createOrUpdateCategory(
   formData: FormData
 ): Promise<ApiResponse<Category>> {
-  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+  const t = await getTranslations("errors");
+  if (!(await getAdminUser())) return { ok: false, message: t("unauthorized") };
 
   const data = Object.fromEntries(formData);
 
   const categoryParsed = categorySchema.safeParse(data);
 
   if (!categoryParsed.success)
-    return { ok: false, message: "Invalid form data" };
+    return { ok: false, message: t("invalidFormData") };
 
   const { id, ...category } = categoryParsed.data;
 
@@ -46,7 +48,7 @@ export async function createOrUpdateCategory(
           where: { slug: category.slug, NOT: id ? { id: id } : undefined },
         })
       )
-        throw new UserFacingError("There is a category with the same slug");
+        throw new UserFacingError(t("categorySlugTaken"));
 
       if (id)
         c = await tx.category.update({
@@ -66,6 +68,6 @@ export async function createOrUpdateCategory(
     });
     return { ok: true, value: c };
   } catch (error) {
-    return { ok: false, message: toErrorMessage(error) };
+    return { ok: false, message: await toErrorMessage(error) };
   }
 }

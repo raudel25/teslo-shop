@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { Searcher } from "./ui/Searcher";
 import { SearchFilters } from "./ui/SearchFilters";
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 
 interface Props {
   searchParams: Record<string, string | string[] | undefined>;
@@ -22,18 +23,19 @@ export default async function SearchPage({ searchParams }: Props) {
   }
 
   const { data, total, count, filters } = response.value!;
+  const t = await getTranslations("search");
 
   return (
     <div>
       <div className="flex justify-between items-start">
-        <Title title="Search" subTitle="Find what you need" />
+        <Title title={t("title")} subTitle={t("subtitle")} />
         <Suspense fallback={<Spinner />}>
           <Searcher />
         </Suspense>
       </div>
       <SearchFilters filters={filters} categories={categories.value ?? []} />
       <p className="mb-5 text-sm text-muted-foreground">
-        {count === 1 ? "1 product" : `${count} products`}
+        {t("count", { count: count ?? 0 })}
       </p>
       <ProductGrid products={data} />
       <Pagination totalPages={total} />

@@ -1,4 +1,5 @@
 import { Address, Country } from "@/interfaces";
+import { useTranslations } from "next-intl";
 
 interface Props {
   countries: Country[];
@@ -6,9 +7,11 @@ interface Props {
 }
 
 export const DeliveryAddressSummary = ({ countries, address }: Props) => {
+  const t = useTranslations("address");
+
   return (
     <div>
-      <h2 className="text-2xl mb-2">Delivery address</h2>
+      <h2 className="text-2xl mb-2">{t("delivery")}</h2>
 
       <div className="mb-10">
         <p className="text-xl">
@@ -20,7 +23,7 @@ export const DeliveryAddressSummary = ({ countries, address }: Props) => {
           {address.city},{" "}
           {countries.find((c) => c.id == address.countryId)?.code}
         </p>
-        <p>PC {address.postalCode}</p>
+        <p>{t("postalCodeShort", { code: address.postalCode })}</p>
       </div>
     </div>
   );

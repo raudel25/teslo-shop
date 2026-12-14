@@ -10,6 +10,7 @@ import type { Address, Country } from "@/interfaces";
 import { addressStore } from "@/store";
 import { setAddress as setAddressAction } from "@/actions/address/setAddress";
 import { deleteAddress } from "@/actions/address/deleteAddress";
+import { useTranslations } from "next-intl";
 
 type FormInputs = {
   firstName: string;
@@ -30,6 +31,7 @@ interface Props {
 
 export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
   const router = useRouter();
+  const t = useTranslations("address");
   const {
     handleSubmit,
     register,
@@ -75,7 +77,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       className="grid grid-cols-1 gap-2 sm:gap-5 sm:grid-cols-2"
     >
       <div className="flex flex-col mb-2">
-        <span>Name</span>
+        <span>{t("firstName")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -84,7 +86,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Last name</span>
+        <span>{t("lastName")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -93,7 +95,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Address</span>
+        <span>{t("address")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -102,7 +104,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Address 2 (optional)</span>
+        <span>{t("address2")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -111,7 +113,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Postal code</span>
+        <span>{t("postalCode")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -120,7 +122,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>City</span>
+        <span>{t("city")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -129,12 +131,12 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Country</span>
+        <span>{t("country")}</span>
         <select
           className="p-2 border rounded-md bg-muted select"
           {...register("countryId", { required: true })}
         >
-          <option value="">[ Select ]</option>
+          <option value="">{t("select")}</option>
           {countries.map((country) => (
             <option key={country.id} value={country.id}>
               {country.name}
@@ -144,7 +146,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
       </div>
 
       <div className="flex flex-col mb-2">
-        <span>Phone</span>
+        <span>{t("phone")}</span>
         <input
           type="text"
           className="p-2 border rounded-md bg-muted"
@@ -182,7 +184,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
             </div>
           </label>
 
-          <span>Remember address?</span>
+          <span>{t("remember")}</span>
         </div>
 
         <button
@@ -193,7 +195,7 @@ export const AddressForm = ({ countries, userStoredAddress = {} }: Props) => {
             "btn-disabled": !isValid,
           })}
         >
-          Next
+          {t("next")}
         </button>
       </div>
     </form>

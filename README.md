@@ -21,6 +21,7 @@ A full-stack clothing store built with the Next.js App Router: catalog with sear
 - Cart persisted in the browser, saved delivery addresses
 - Checkout with PayPal, with the items reserved for 15 minutes while the customer pays
 - Order history with the status and timeline of every order
+- English and Spanish, and light and dark themes
 
 **Admin**
 - Create and edit products and categories, with stock per size and image uploads to Cloudinary

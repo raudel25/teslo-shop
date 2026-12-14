@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { ApiResponse } from "@/interfaces";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
@@ -19,8 +20,9 @@ export async function register(
   email: string,
   password: string
 ): Promise<ApiResponse<{}>> {
+  const t = await getTranslations("errors");
   const parsed = registerSchema.safeParse({ name, email, password });
-  if (!parsed.success) return { ok: false, message: "Invalid data" };
+  if (!parsed.success) return { ok: false, message: t("invalidData") };
 
   const data = parsed.data;
 
@@ -39,7 +41,7 @@ export async function register(
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     )
-      return { ok: false, message: "The user already exists" };
+      return { ok: false, message: t("userExists") };
 
     throw error;
   }

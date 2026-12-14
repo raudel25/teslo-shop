@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import {
   ApiResponse,
   PaginatedRequest,
@@ -13,7 +14,8 @@ export async function getPaginatedUsers({
   take = 12,
   page = 1,
 }: PaginatedRequest): Promise<ApiResponse<PaginatedResponse<User>>> {
-  if (!(await getAdminUser())) return { ok: false, message: "Unauthorized" };
+  const t = await getTranslations("errors");
+  if (!(await getAdminUser())) return { ok: false, message: t("unauthorized") };
 
   // Explicit select so password hashes never leave the server.
   const users = await prisma.user.findMany({

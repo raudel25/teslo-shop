@@ -27,3 +27,4 @@ export * from "./order/status/OrderTimeline";
 export * from "./order/status/OrderActions";
 export * from "./order/status/ReservationCountdown";
 export * from "./ui/theme-toggle/ThemeToggle";
+export * from "./ui/locale-switcher/LocaleSwitcher";

@@ -120,7 +120,7 @@ describe("cancelling", () => {
       where: { orderId: order.id },
       orderBy: { createdAt: "asc" },
     });
-    expect(cancelled.note).toBe("Cancelled by the customer");
+    expect(cancelled.note).toBe("cancelled_by_customer");
   });
 
   it("lets an admin cancel an unpaid order and restocks it", async () => {

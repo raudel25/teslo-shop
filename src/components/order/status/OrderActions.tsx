@@ -9,6 +9,7 @@ import { Modal, Spinner } from "@/components";
 import { ApiResponse, OrderStatus } from "@/interfaces";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   orderId: string;
@@ -28,29 +29,30 @@ export const OrderActions = ({ orderId, status, isAdmin }: Props) => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
+  const t = useTranslations("orderActions");
 
   const actions: Action[] = isAdmin
     ? [
         ...(status === "paid"
           ? [
-              { label: "Mark as shipped", run: () => updateOrderStatus(orderId, "shipped") },
+              { label: t("ship"), run: () => updateOrderStatus(orderId, "shipped") },
               {
-                label: "Refund",
+                label: t("refund"),
                 run: () => refundPayPalOrder(orderId),
                 danger: true,
-                confirm: "Return the full payment to the customer and the units to stock?",
+                confirm: t("refundConfirm"),
               },
             ]
           : []),
         ...(status === "shipped"
-          ? [{ label: "Mark as delivered", run: () => updateOrderStatus(orderId, "delivered") }]
+          ? [{ label: t("deliver"), run: () => updateOrderStatus(orderId, "delivered") }]
           : []),
         ...(status === "pending"
-          ? [{ label: "Cancel order", run: () => updateOrderStatus(orderId, "cancelled"), danger: true }]
+          ? [{ label: t("cancel"), run: () => updateOrderStatus(orderId, "cancelled"), danger: true }]
           : []),
       ]
     : status === "pending"
-    ? [{ label: "Cancel order", run: () => cancelOrder(orderId), danger: true }]
+    ? [{ label: t("cancel"), run: () => cancelOrder(orderId), danger: true }]
     : [];
 
   if (actions.length === 0) return null;

@@ -1,6 +1,7 @@
 import { TAX_PERCENT } from "@/conf/order";
 import { CartProduct } from "@/interfaces";
-import { currencyFormat, getOrderTotals } from "@/utils";
+import { getOrderTotals } from "@/utils";
+import { useFormatter, useTranslations } from "next-intl";
 
 interface Props {
   products: CartProduct[];
@@ -9,6 +10,9 @@ interface Props {
 }
 
 export const OrderSummary = ({ products, taxPercent = TAX_PERCENT }: Props) => {
+  const t = useTranslations("orderSummary");
+  const format = useFormatter();
+  const money = (cents: number) => format.number(cents / 100, "currency");
   const articles = products.reduce((total, item) => item.quantity + total, 0);
   const { subtotalCents, taxCents, totalCents } = getOrderTotals(
     products,
@@ -17,23 +21,23 @@ export const OrderSummary = ({ products, taxPercent = TAX_PERCENT }: Props) => {
 
   return (
     <div>
-      <h2 className="text-2xl mb-2">Order summary</h2>
+      <h2 className="text-2xl mb-2">{t("title")}</h2>
 
       <div className="grid grid-cols-2">
-        <span>No. Products</span>
+        <span>{t("products")}</span>
         <span className="text-right">
-          {articles} {articles === 1 ? "article" : "articles"}
+          {t("articles", { count: articles })}
         </span>
 
-        <span>Subtotal</span>
-        <span className="text-right">{currencyFormat(subtotalCents / 100)}</span>
+        <span>{t("subtotal")}</span>
+        <span className="text-right">{money(subtotalCents)}</span>
 
-        <span>Taxes ({taxPercent}%)</span>
-        <span className="text-right">{currencyFormat(taxCents / 100)}</span>
+        <span>{t("taxes", { percent: taxPercent })}</span>
+        <span className="text-right">{money(taxCents)}</span>
 
-        <span className="mt-5 text-2xl">Total:</span>
+        <span className="mt-5 text-2xl">{t("total")}</span>
         <span className="mt-5 text-2xl text-right">
-          {currencyFormat(totalCents / 100)}
+          {money(totalCents)}
         </span>
       </div>
     </div>
