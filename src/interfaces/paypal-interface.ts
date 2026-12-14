@@ -73,6 +73,7 @@ export interface PayPalOrderStatusResponse {
     id:                          string;
     status:                      string;
     amount:                      Amount;
+    invoice_id?:                 string;
     final_capture:               boolean;
     seller_protection:           SellerProtection;
     seller_receivable_breakdown: SellerReceivableBreakdown;

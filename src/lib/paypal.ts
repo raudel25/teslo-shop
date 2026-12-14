@@ -98,10 +98,12 @@ export const captureCheckoutOrder = async (
   );
   if (order?.status !== "COMPLETED" || !capture) return null;
 
+  // The capture response omits the invoice id from the purchase unit; each
+  // capture carries it.
   return {
     id: capture.id,
     status: capture.status,
-    invoiceId: unit!.invoice_id,
+    invoiceId: capture.invoice_id,
     amount: capture.amount,
   };
 };
