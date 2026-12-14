@@ -5,13 +5,13 @@ import { CategoryForm } from "./ui/CategoryForm";
 import { getTranslations } from "next-intl/server";
 
 interface Props {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export default async function AdminCategoryPage({ params }: Props) {
-  const { slug } = params;
+export default async function AdminCategoryPage(props: Props) {
+  const { slug } = await props.params;
 
   const response = await getCategoryBySlug(slug);
 

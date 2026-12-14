@@ -9,12 +9,13 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 interface Props {
-  searchParams: {
+  searchParams: Promise<{
     page?: string;
-  };
+  }>;
 }
 
-export default async function AdminProductsPage({ searchParams }: Props) {
+export default async function AdminProductsPage(props: Props) {
+  const searchParams = await props.searchParams;
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
   const response = await getPaginatedProducts({ page }, {});

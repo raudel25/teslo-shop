@@ -12,14 +12,15 @@ import { RevenueChart } from "./ui/RevenueChart";
 import { StatTile } from "./ui/StatTile";
 
 interface Props {
-  searchParams: { range?: string };
+  searchParams: Promise<{ range?: string }>;
 }
 
 // Change against the previous period; null when there is nothing to compare.
 const change = (current: number, previous: number) =>
   previous ? (current - previous) / previous : null;
 
-export default async function DashboardPage({ searchParams }: Props) {
+export default async function DashboardPage(props: Props) {
+  const searchParams = await props.searchParams;
   const range = Number(searchParams.range) || 30;
   const [response, t, format] = await Promise.all([
     getDashboardMetrics(range),

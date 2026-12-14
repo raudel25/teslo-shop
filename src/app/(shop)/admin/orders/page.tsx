@@ -8,15 +8,16 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 interface Props {
-  searchParams: { page?: string };
+  searchParams: Promise<{ page?: string }>;
 }
 
-export default async function AdminOrdersPage({ searchParams }: Props) {
+export default async function AdminOrdersPage(props: Props) {
+  const searchParams = await props.searchParams;
   const page = isNumber(searchParams.page) ? parseInt(searchParams.page!) : 1;
 
   const response = await getOrders({ page });
   // A session whose user no longer exists (e.g. after `yarn seed`) passes the
-  // middleware, which only reads the JWT, but fails the action.
+  // proxy, which only reads the JWT, but fails the action.
   if (!response.ok) redirect("/auth/login");
   const { data: orders, total } = response.value!;
   const t = await getTranslations("orders");

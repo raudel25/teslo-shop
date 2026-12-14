@@ -10,10 +10,11 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
 interface Props {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function SearchPage({ searchParams }: Props) {
+export default async function SearchPage(props: Props) {
+  const searchParams = await props.searchParams;
   const [response, categories] = await Promise.all([
     searchProducts(searchParams),
     getCategories(),

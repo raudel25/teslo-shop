@@ -4,11 +4,11 @@ import { OrderPage } from "@/components";
 import { notFound } from "next/navigation";
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default async function AdminOrderPage({ params }: Props) {
-  const { id } = params;
+export default async function AdminOrderPage(props: Props) {
+  const { id } = await props.params;
 
   const response = await getOrder(id);
   const { value: countries } = await getCountries();
