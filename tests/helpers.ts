@@ -106,6 +106,7 @@ export async function insertOrder(
     paidAt?: Date;
     status?: OrderStatus;
     reservedUntil?: Date;
+    createdAt?: Date;
   } = {}
 ) {
   // An order with paidAt is paid unless a status is given.

@@ -7,6 +7,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Admin dashboard (`/admin`): revenue, paid orders, average order and
+  abandoned orders for the last 7, 30 or 90 days, compared with the previous
+  period; revenue by day, the order funnel, best sellers and low stock.
 - Dark mode: it follows the system by default, and the button in the header
   switches between light and dark.
 - Spanish: the store, the admin and the error messages are available in

@@ -25,6 +25,7 @@ A full-stack clothing store built with the Next.js App Router: catalog with sear
 
 **Admin**
 - Create and edit products and categories, with stock per size and image uploads to Cloudinary
+- Dashboard: revenue by day, KPIs against the previous period, order funnel, best sellers and low stock
 - Orders from every user: ship, deliver, cancel or refund them
 - User role management
 
@@ -114,6 +115,9 @@ Prices and tax rates are stored as `DECIMAL`, and totals are computed in integer
 
 ### Search filters live in the URL
 The filters are a plain GET form, so they work without JavaScript and a filtered search can be shared. The URL parameters are parsed with Zod, and a value that doesn't parse is ignored instead of failing the page. The query is built from parameterized `Prisma.sql` fragments, the sort from a closed list, and a GIN trigram index serves both the typo-tolerant matching (`word_similarity`) and the `ILIKE '%term%'` matches.
+
+### Metrics agree with what was charged
+The dashboard computes order totals in SQL with the same rounding as the checkout, groups sales by day in the store's time zone (a sale at 11 pm in Mexico City counts for that day, not the next UTC day), and leaves refunded orders out of revenue. Abandonment is measured only over orders that were decided, since a pending one may still be paid. Tests pin each of these definitions.
 
 ### Errors don't leak internals
 Only errors meant for the user (`UserFacingError`) reach the client. Anything else, such as a Prisma error, is logged and replaced by a generic message.

@@ -17,6 +17,7 @@ import {
   IoPersonOutline,
   IoSearchOutline,
   IoShirtOutline,
+  IoStatsChartOutline,
   IoTicketOutline,
 } from "react-icons/io5";
 import { useTranslations } from "next-intl";
@@ -156,6 +157,11 @@ export const Sidebar = ({ categories }: Props) => {
             <div className="w-full h-px bg-muted my-10" />
 
             {[
+              {
+                link: "/admin",
+                text: t("dashboard"),
+                icon: <IoStatsChartOutline size={20} />,
+              },
               {
                 link: "/admin/products",
                 text: t("products"),

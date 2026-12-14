@@ -99,6 +99,15 @@ arguments, whatever page renders it.
 - Cloudinary uploads happen before the transaction (it can't include network
   calls): if saving fails, the uploaded images are deleted.
 
+## Dashboard
+
+- `src/lib/dashboard.ts` computes the metrics in SQL. Revenue is the total of
+  orders paid and not refunded (`PAID`), with the same rounding as
+  `getOrderTotals`, by day in `TIME_ZONE`; use the shared `ORDER_TOTALS` and
+  `PAID` fragments instead of repeating them. Abandonment counts only decided
+  orders. Charts follow the dataviz rules: one hue (`accent`) for a single
+  series, tooltip on hover and focus, and a table with the same data.
+
 ## Database and migrations
 
 - `prisma migrate dev` refuses to run in a non-interactive shell. Generate
